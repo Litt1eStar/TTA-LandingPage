@@ -1,6 +1,7 @@
 import React from 'react';
 import { statsTableBands, statsTableIsSample } from '../data/statsTableData';
 import SampleBadge from './SampleBadge';
+import StatsList from './StatsList';
 
 // Colours per group, taken from the site's brand gradients
 const tones = {
@@ -159,11 +160,12 @@ export default function StatsTable() {
           {statsTableIsSample && <SampleBadge />}
         </div>
 
-        <div style={{ display: 'grid', gap: '20px' }}>
+        <div className="stats-table-desktop" style={{ display: 'grid', gap: '20px' }}>
           {statsTableBands.map((groups, i) => (
             <StatsBand key={groups[0].label} groups={groups} index={i} />
           ))}
         </div>
+        <StatsList />
       </div>
     </section>
   );
