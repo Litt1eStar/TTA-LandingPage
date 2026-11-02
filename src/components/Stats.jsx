@@ -247,6 +247,25 @@ export default function Stats() {
             transform: translateY(-8px) scale(1.02) !important;
           }
         }
+
+        /* Phones: 2 per row, the last card (total) spans the row */
+        @media (max-width: 767px) {
+          .stats-card-container {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+          }
+          .stat-card {
+            width: auto !important;
+            height: 150px !important;
+            padding: 18px 10px !important;
+            border-radius: 22px !important;
+          }
+          .stat-card:last-child { grid-column: 1 / -1; }
+          .stat-card > div:first-child { font-size: 16px !important; white-space: normal !important; }
+          .stat-card > div:last-child { font-size: 56px !important; }
+          .stat-card:hover { transform: none !important; }
+        }
       `}</style>
     </section>
   );
