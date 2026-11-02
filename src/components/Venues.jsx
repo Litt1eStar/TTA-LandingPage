@@ -1,30 +1,24 @@
-import React, { useState } from 'react';
-import { topicsData } from '../data/topicsData';
-import { venueBuildings, venuesIsSample } from '../data/venuesData';
+import React, { useState, useRef, useEffect } from 'react';
+import { venuesIsSample } from '../data/venuesData';
+import { buildingsWithTopics, mapScrollLeft } from '../lib/venueBuildings';
+import VenueList from './VenueList';
 import SampleBadge from './SampleBadge';
 
-// One entry per competition. A card's groups are listed separately only when they have their
-// own venue (e.g. the arts competitions); otherwise the card appears once, at its building.
-const competitions = topicsData.flatMap((t) =>
-  t.groups?.some((g) => g.buildingCode)
-    ? t.groups.map((g) => ({
-        id: `${t.id}-${g.name}`,
-        name: g.name,
-        icon: t.icon,
-        buildingCode: g.buildingCode || t.buildingCode,
-        building: g.building || t.building,
-        date: g.date || t.date
-      }))
-    : [t]
-);
-
-const buildings = venueBuildings.map((b) => ({
-  ...b,
-  topics: competitions.filter((c) => c.buildingCode === b.code)
-}));
+const buildings = buildingsWithTopics();
 
 export default function Venues() {
   const [activeCode, setActiveCode] = useState(null);
+  const scrollerRef = useRef(null);
+
+  // Phones: the map is wider than the screen, so start scrolled to where the pins are
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const centre = () => { el.scrollLeft = mapScrollLeft(buildings, el.scrollWidth, el.clientWidth); };
+    centre();
+    window.addEventListener('resize', centre);
+    return () => window.removeEventListener('resize', centre);
+  }, []);
 
   return (
     <section
@@ -34,14 +28,18 @@ export default function Venues() {
       <div className="section-header">
         <h2 className="section-title">สถานที่แข่งขัน</h2>
         <div className="section-bar" />
-        <p className="section-subtitle">ชี้หรือแตะที่รหัสอาคารบนแผนที่เพื่อดูว่าแต่ละอาคารมีการแข่งขันอะไรบ้าง</p>
+        <p className="section-subtitle">
+          <span className="only-desktop">ชี้หรือแตะที่รหัสอาคารบนแผนที่เพื่อดูว่าแต่ละอาคารมีการแข่งขันอะไรบ้าง</span>
+          <span className="only-phone">เลื่อนแผนที่เพื่อดูอาคาร หรือดูรายการการแข่งขันของแต่ละอาคารด้านล่าง</span>
+        </p>
         {venuesIsSample && <SampleBadge />}
       </div>
 
       <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
         {/* Campus map with building markers */}
         <div
-          className="reveal"
+          ref={scrollerRef}
+          className="reveal venue-map-scroller"
           style={{
             borderRadius: '24px',
             backgroundColor: '#ffffff',
@@ -81,6 +79,7 @@ export default function Venues() {
                 >
                   <button
                     type="button"
+                    className="venue-pin"
                     aria-label={`อาคาร ${b.code}${b.cb ? ` (${b.cb})` : ''}`}
                     aria-expanded={active}
                     onMouseEnter={() => setActiveCode(b.code)}
@@ -155,6 +154,8 @@ export default function Venues() {
             })}
           </div>
         </div>
+
+        <VenueList buildings={buildings} />
       </div>
     </section>
   );
