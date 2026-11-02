@@ -185,7 +185,7 @@ export default function Topics({ onSelectTopic }) {
             maxWidth: '900px',
             margin: '0 auto',
             display: 'grid',
-            // 140px keeps two cards per row down to 320px phones (8 cards in 4 rows)
+            // 140px keeps two cards per row from ~342px wide phones (8 cards in 4 rows)
             gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
             gap: '32px 14px',
             paddingTop: '20px'
