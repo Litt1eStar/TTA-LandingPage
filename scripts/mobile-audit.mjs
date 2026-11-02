@@ -7,10 +7,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const BASE = process.env.LANDING_URL || 'http://localhost:4317';
+const VH = 800;
 const findChrome = () => {
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
   const root = path.join(process.env.LOCALAPPDATA || '', 'ms-playwright');
-  const dir = fs.existsSync(root) && fs.readdirSync(root).filter(d => /^chromium-\d+$/.test(d)).sort().pop();
+  const num = d => parseInt(d.split('-')[1], 10);
+  const dir = fs.existsSync(root) && fs.readdirSync(root).filter(d => /^chromium-\d+$/.test(d)).sort((a, b) => num(a) - num(b)).pop();
   if (!dir) throw new Error('No Chromium found; set CHROME_PATH');
   return path.join(root, dir, 'chrome-win64', 'chrome.exe');
 };
@@ -20,104 +22,147 @@ const fail = (where, msg) => failures.push(`${where}: ${msg}`);
 
 async function openPage(browser, width) {
   const phone = width < 768;
-  const ctx = await browser.newContext({ viewport: { width, height: 800 }, isMobile: phone, hasTouch: phone });
-  await ctx.addInitScript(() => sessionStorage.setItem('tta-splash-seen', '1')); // skip the intro
-  const page = await ctx.newPage();
-  await page.goto(BASE, { waitUntil: 'networkidle' });
-  // Scroll through once so every .reveal block has played
-  const h = await page.evaluate(() => document.body.scrollHeight);
-  for (let y = 0; y < h; y += 600) { await page.evaluate(v => scrollTo(0, v), y); await page.waitForTimeout(80); }
-  await page.evaluate(() => scrollTo(0, 0));
-  return { ctx, page };
+  // reducedMotion: the app turns animations off for it, so measurements are stable
+  const ctx = await browser.newContext({ viewport: { width, height: VH }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' });
+  try {
+    await ctx.addInitScript(() => sessionStorage.setItem('tta-splash-seen', '1')); // skip the intro
+    const page = await ctx.newPage();
+    await page.goto(BASE, { waitUntil: 'networkidle' });
+    // Scroll through once so every .reveal block has played
+    const h = await page.evaluate(() => document.body.scrollHeight);
+    for (let y = 0; y < h; y += 600) { await page.evaluate(v => scrollTo(0, v), y); await page.waitForTimeout(80); }
+    await page.evaluate(() => scrollTo(0, 0));
+    return { ctx, page };
+  } catch (err) {
+    await ctx.close();
+    throw err;
+  }
 }
 
-const shown = (page, sel) => page.$eval(sel, e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0).catch(() => false);
-const height = (page, sel) => page.$eval(sel, e => Math.round(e.getBoundingClientRect().height)).catch(() => -1);
+// Absence is detected explicitly; other errors are not swallowed.
+const shown = async (page, sel) => {
+  const el = await page.$(sel);
+  if (!el) return false;
+  return el.evaluate(e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0);
+};
+const height = async (page, sel) => {
+  const el = await page.$(sel);
+  if (!el) return -1;
+  return el.evaluate(e => Math.round(e.getBoundingClientRect().height));
+};
 
 const browser = await chromium.launch({ executablePath: findChrome() });
+try {
+  for (const w of [360, 390]) {
+    const at = s => `${s}@${w}`;
+    let opened;
+    try {
+      opened = await openPage(browser, w);
+    } catch (err) {
+      fail(at('run'), err.message.split('\n')[0]);
+      continue;
+    }
+    const { ctx, page } = opened;
+    try {
+      const over = await page.evaluate(vw => document.documentElement.scrollWidth - vw, w);
+      if (over > 0) fail(at('page'), `scrolls sideways by ${over}px`);
 
-for (const w of [360, 390]) {
-  const { ctx, page } = await openPage(browser, w);
-  const at = s => `${s}@${w}`;
+      // 1 Hero fits one screen; the big logo is hidden (navbar has it)
+      if (await shown(page, '.hero-visual')) fail(at('hero'), 'big logo still shown');
+      const heroH = await height(page, '#home');
+      if (heroH === -1) fail(at('hero'), '#home missing');
+      else if (heroH > VH) fail(at('hero'), `hero is ${heroH}px tall (max ${VH})`);
 
-  const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  if (over > 0) fail(at('page'), `scrolls sideways by ${over}px`);
+      // 2 Stats cards: two per row
+      const statCols = await page.$$eval('.stat-card', els => new Set(els.slice(0, 4).map(e => Math.round(e.getBoundingClientRect().left))).size);
+      if (statCols !== 2) fail(at('stats'), `stat cards use ${statCols} column(s), want 2`);
 
-  // 1 Hero fits one screen; the big logo is hidden (navbar has it)
-  if (await shown(page, '.hero-visual')) fail(at('hero'), 'big logo still shown');
-  const heroH = await height(page, '#home');
-  if (heroH > 800) fail(at('hero'), `hero is ${heroH}px tall (max 800)`);
+      // 3 Stats table: phone list instead of the wide table, all 17 counts
+      if (await shown(page, '.stats-table-desktop')) fail(at('stats-table'), 'wide table still shown');
+      if (!(await shown(page, '.stats-list'))) fail(at('stats-table'), 'phone list not shown');
+      const statRows = await page.$$eval('.stats-list [data-count]', els => els.length);
+      if (statRows !== 17) fail(at('stats-table'), `phone list has ${statRows} counts, want 17`);
 
-  // 2 Stats cards: two per row
-  const statCols = await page.$$eval('.stat-card', els => new Set(els.slice(0, 4).map(e => Math.round(e.getBoundingClientRect().left))).size);
-  if (statCols !== 2) fail(at('stats'), `stat cards use ${statCols} column(s), want 2`);
+      // 4 Topics: two per row
+      const topicCols = await page.$$eval('.topics-mobile-grid [role=button]', els => new Set(els.map(e => Math.round(e.getBoundingClientRect().left))).size);
+      if (topicCols !== 2) fail(at('topics'), `topic cards use ${topicCols} column(s), want 2`);
 
-  // 3 Stats table: phone list instead of the wide table, all 17 counts
-  if (await shown(page, '.stats-table-desktop')) fail(at('stats-table'), 'wide table still shown');
-  const statRows = await page.$$eval('.stats-list [data-count]', els => els.length);
-  if (statRows !== 17) fail(at('stats-table'), `phone list has ${statRows} counts, want 17`);
+      // 6 Venues: every pin visible inside the map box on load, and a building list
+      const pins = await page.evaluate(() => {
+        const scroller = document.querySelector('.venue-map-scroller');
+        const all = [...document.querySelectorAll('.venue-pin')];
+        if (!scroller) return { missing: true, count: all.length, outside: 0 };
+        const box = scroller.getBoundingClientRect();
+        const outside = all.filter(p => {
+          const r = p.getBoundingClientRect();
+          return r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom;
+        }).length;
+        return { missing: false, count: all.length, outside };
+      });
+      if (pins.missing) fail(at('venues'), 'map scroller missing');
+      if (pins.count !== 5) fail(at('venues'), `found ${pins.count} building pin(s), want 5`);
+      if (!pins.missing && pins.outside) fail(at('venues'), `${pins.outside} building pin(s) outside the visible map`);
+      if (!(await shown(page, '.venue-list'))) fail(at('venues'), 'building list not shown');
+      const venueItems = await page.$$eval('.venue-list > li', els => els.length);
+      if (venueItems !== 5) fail(at('venues'), `building list has ${venueItems} items, want 5`);
 
-  // 4 Topics: two per row
-  const topicCols = await page.$$eval('.topics-mobile-grid [role=button]', els => new Set(els.map(e => Math.round(e.getBoundingClientRect().left))).size);
-  if (topicCols !== 2) fail(at('topics'), `topic cards use ${topicCols} column(s), want 2`);
+      // 7 News: compact cards
+      const newsH = await height(page, '#news');
+      if (newsH === -1) fail(at('news'), '#news missing');
+      else if (newsH > 1700) fail(at('news'), `news section is ${newsH}px tall (max 1700)`);
 
-  // 6 Venues: every pin visible inside the map box on load, and a building list
-  const pinsHidden = await page.evaluate(() => {
-    const scroller = document.querySelector('.venue-map-scroller');
-    if (!scroller) return -1;
-    const box = scroller.getBoundingClientRect();
-    return [...document.querySelectorAll('.venue-pin')].filter(p => {
-      const r = p.getBoundingClientRect();
-      return r.left < box.left || r.right > box.right;
-    }).length;
-  });
-  if (pinsHidden === -1) fail(at('venues'), 'map scroller missing');
-  else if (pinsHidden) fail(at('venues'), `${pinsHidden} building pin(s) outside the visible map`);
-  const venueItems = await page.$$eval('.venue-list > li', els => els.length);
-  if (venueItems !== 5) fail(at('venues'), `building list has ${venueItems} items, want 5`);
+      // 8 Tap targets >= 44 px (visual size may stay small; the hit area must not)
+      for (const sel of ['.banner-dot', '.venue-pin', '.news-open-btn', '.footer-links a']) {
+        const found = await page.$$eval(sel, els => els
+          .map(e => ({ e, r: e.getBoundingClientRect() }))
+          .filter(({ r }) => r.width > 0 && r.height > 0)
+          .map(({ e, r }) => ({ name: (e.getAttribute('class') || '').split(' ')[0] || e.tagName, w: Math.round(r.width), h: Math.round(r.height) })));
+        if (!found.length) { fail(at('tap'), `no visible ${sel}`); continue; }
+        const bad = new Set(found.filter(f => f.w < 44 || f.h < 44).map(f => `${f.name} ${f.w}x${f.h}`));
+        bad.forEach(b => fail(at('tap'), b));
+      }
 
-  // 7 News: compact cards
-  const newsH = await height(page, '#news');
-  if (newsH > 1700) fail(at('news'), `news section is ${newsH}px tall (max 1700)`);
+      // 9 No body text under 12px
+      const tiny = await page.$$eval('body *', els => els.filter(e => {
+        if (!e.offsetWidth) return false;
+        const hasText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        return hasText && parseFloat(getComputedStyle(e).fontSize) < 12;
+      }).map(e => e.textContent.trim().slice(0, 15)));
+      [...new Set(tiny)].forEach(t => fail(at('text'), `under 12px: "${t}"`));
 
-  // 8 Tap targets ≥ 44 px (visual size may stay small; the hit area must not)
-  const small = await page.$$eval('.banner-dot, .venue-pin, .news-open-btn, .footer-links a', els => els
-    .filter(e => e.getBoundingClientRect().width > 0)
-    .map(e => { const r = e.getBoundingClientRect(); return `${e.className.split(' ')[0] || e.tagName} ${Math.round(r.width)}x${Math.round(r.height)}`; })
-    .filter((s, i, all) => { const [, wh] = s.split(' '); const [x, y] = wh.split('x').map(Number); return x < 44 || y < 44; }));
-  [...new Set(small)].forEach(s => fail(at('tap'), s));
+      // 5 Topic modal: tabs visible on the first screen
+      await page.locator('.topics-mobile-grid [role=button]').first().click({ timeout: 5000 });
+      await page.waitForSelector('[role=dialog] [role=tablist]', { timeout: 5000 });
+      const tabsBottom = await page.$eval('[role=dialog] [role=tablist]', e => e.getBoundingClientRect().bottom);
+      if (tabsBottom > VH) fail(at('modal'), `tabs end at ${Math.round(tabsBottom)}px, below the first screen`);
+      await page.keyboard.press('Escape');
+    } catch (err) {
+      fail(at('run'), err.message.split('\n')[0]);
+    } finally {
+      await ctx.close();
+    }
+  }
 
-  // 9 No body text under 12px
-  const tiny = await page.$$eval('body *', els => els.filter(e => {
-    if (!e.offsetWidth) return false;
-    const hasText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-    return hasText && parseFloat(getComputedStyle(e).fontSize) < 12;
-  }).map(e => e.textContent.trim().slice(0, 15)));
-  [...new Set(tiny)].forEach(t => fail(at('text'), `under 12px: "${t}"`));
-
-  // 5 Topic modal: tabs visible on the first screen
-  await page.locator('.topics-mobile-grid [role=button]').first().click();
-  await page.waitForSelector('[role=dialog] [role=tablist]');
-  const tabsBottom = await page.$eval('[role=dialog] [role=tablist]', e => e.getBoundingClientRect().bottom);
-  if (tabsBottom > 800) fail(at('modal'), `tabs end at ${Math.round(tabsBottom)}px, below the first screen`);
-  await page.keyboard.press('Escape');
-
-  await ctx.close();
+  // Desktop unchanged: desktop views shown, phone views hidden
+  try {
+    const { ctx, page } = await openPage(browser, 1280);
+    try {
+      for (const sel of ['.hero-visual', '.stats-table-desktop', '.topics-desktop-circuit']) {
+        if (!(await shown(page, sel))) fail(`${sel}@1280`, 'missing on desktop');
+      }
+      for (const sel of ['.stats-list', '.venue-list']) {
+        if (await shown(page, sel)) fail(`${sel}@1280`, 'phone view visible on desktop');
+      }
+    } finally {
+      await ctx.close();
+    }
+  } catch (err) {
+    fail('run@1280', err.message.split('\n')[0]);
+  }
+} finally {
+  await browser.close();
 }
 
-// Desktop unchanged: desktop views shown, phone views hidden
-{
-  const { ctx, page } = await openPage(browser, 1280);
-  for (const sel of ['.hero-visual', '.stats-table-desktop', '.topics-desktop-circuit']) {
-    if (!(await shown(page, sel))) fail(`${sel}@1280`, 'missing on desktop');
-  }
-  for (const sel of ['.stats-list', '.venue-list']) {
-    if (await shown(page, sel)) fail(`${sel}@1280`, 'phone view visible on desktop');
-  }
-  await ctx.close();
-}
-
-await browser.close();
 if (failures.length) {
   console.log(`FAIL (${failures.length})`);
   failures.forEach(f => console.log('  - ' + f));
