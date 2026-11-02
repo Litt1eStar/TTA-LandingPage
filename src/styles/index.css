@@ -430,3 +430,7 @@ input, textarea, select {
     padding: 0 12px;
   }
 }
+
+/* Banner dots: the button is a 44px tap area; draw the focus ring around the visible dot */
+.banner-dot:focus-visible { outline: none; }
+.banner-dot:focus-visible > span { outline: 3px solid #ffffff; outline-offset: 3px; }

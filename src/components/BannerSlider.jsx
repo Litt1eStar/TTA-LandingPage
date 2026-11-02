@@ -202,7 +202,7 @@ export default function BannerSlider() {
                   aria-label={`ไปที่แบนเนอร์ ${banner.title}`}
                   aria-current={i === index}
                   onClick={() => goTo(i)}
-                  style={{ width: i === index ? '62px' : '44px', height: '44px', padding: 0, margin: '0 -13px', display: 'grid', placeItems: 'center', background: 'transparent', transition: 'width 0.3s ease' }}
+                  style={{ width: '44px', height: '44px', padding: 0, display: 'grid', placeItems: 'center', background: 'transparent' }}
                 >
                   <span
                     aria-hidden="true"
