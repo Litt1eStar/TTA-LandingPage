@@ -132,6 +132,7 @@ export default function Schedule() {
                   >
                     {s.step === currentStep && (
                       <span
+                        className="schedule-now"
                         style={{
                           position: 'absolute',
                           top: '-32px',
@@ -315,6 +316,7 @@ export default function Schedule() {
                     <div style={{ font: '700 17px var(--font-family-base)' }}>{s.title}</div>
                     {s.step === currentStep && (
                       <span
+                        className="schedule-now"
                         style={{
                           padding: '2px 8px',
                           borderRadius: '999px',
