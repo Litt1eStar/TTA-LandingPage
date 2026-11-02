@@ -354,3 +354,25 @@ input, textarea, select {
 @media (max-width: 991px) {
   .schedule-now { font-size: 12px !important; }
 }
+
+@media (max-width: 767px) {
+  .topic-modal-head { padding: 22px 20px 0 !important; }
+  .topic-modal-head h2 { font-size: 26px !important; line-height: 1.2 !important; }
+
+  /* The description appears only here (no tab repeats it), so keep it whole; just tighten it */
+  .topic-modal-desc {
+    margin: 10px 0 14px !important;
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+  }
+
+  /* Competition chips: one swipeable row instead of a 5-line stack */
+  .topic-modal-groups {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    margin: 0 -20px 14px !important;
+    padding: 0 20px !important;
+    scrollbar-width: none;
+  }
+  .topic-modal-groups li { flex: none; }
+}

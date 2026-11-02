@@ -131,7 +131,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
       >
         {/* Modal Header */}
         <div
-          className="on-dark"
+          className="on-dark topic-modal-head"
           style={{
             position: 'relative',
             flex: 'none',
@@ -250,6 +250,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
           </div>
 
           <p
+            className="topic-modal-desc"
             style={{
               position: 'relative',
               margin: '16px 0 22px',
@@ -265,6 +266,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
           {topic.groups && (
             <ul
               aria-label="รายการแข่งขันในประเภทนี้"
+              className="topic-modal-groups"
               style={{
                 position: 'relative',
                 listStyle: 'none',
