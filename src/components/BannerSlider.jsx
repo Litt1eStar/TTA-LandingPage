@@ -187,10 +187,10 @@ export default function BannerSlider() {
               style={{
                 position: 'absolute',
                 left: '50%',
-                bottom: '14px',
+                bottom: '0px',
                 transform: 'translateX(-50%)',
                 display: 'flex',
-                gap: '8px',
+                gap: 0,
                 zIndex: 2
               }}
             >
@@ -198,19 +198,25 @@ export default function BannerSlider() {
                 <button
                   key={banner.id}
                   type="button"
+                  className="banner-dot"
                   aria-label={`ไปที่แบนเนอร์ ${banner.title}`}
                   aria-current={i === index}
                   onClick={() => goTo(i)}
-                  style={{
-                    width: i === index ? '28px' : '10px',
-                    height: '10px',
-                    padding: 0,
-                    borderRadius: '999px',
-                    backgroundColor: i === index ? '#ffffff' : 'rgba(255, 255, 255, 0.55)',
-                    boxShadow: '0 2px 6px rgba(0, 0, 0, 0.25)',
-                    transition: 'width 0.3s ease, background-color 0.3s ease'
-                  }}
-                />
+                  style={{ width: i === index ? '62px' : '44px', height: '44px', padding: 0, margin: '0 -13px', display: 'grid', placeItems: 'center', background: 'transparent', transition: 'width 0.3s ease' }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      display: 'block',
+                      width: i === index ? '28px' : '10px',
+                      height: '10px',
+                      borderRadius: '999px',
+                      backgroundColor: i === index ? '#ffffff' : 'rgba(255, 255, 255, 0.55)',
+                      boxShadow: '0 2px 6px rgba(0, 0, 0, 0.25)',
+                      transition: 'width 0.3s ease, background-color 0.3s ease'
+                    }}
+                  />
+                </button>
               ))}
             </div>
           </>

@@ -49,6 +49,7 @@ export default function Footer() {
           </div>
 
           <div
+            className="footer-links"
             style={{
               display: 'flex',
               gap: '24px',

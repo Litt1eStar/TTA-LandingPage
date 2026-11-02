@@ -419,3 +419,14 @@ input, textarea, select {
   .news-card-actions { margin-top: 4px !important; }
   .news-open-btn { min-height: 44px; padding: 10px 16px !important; font-size: 14px !important; }
 }
+
+@media (max-width: 767px) {
+  .footer-links { flex-wrap: wrap; gap: 0 !important; }
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+  }
+}
