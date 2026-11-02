@@ -406,3 +406,17 @@ input, textarea, select {
   .venue-list ul li span { color: var(--color-ink-400); font-size: 13px; }
   .venue-list-empty { margin: 6px 0 0; color: var(--color-ink-400); font-size: 14px; }
 }
+
+@media (max-width: 767px) {
+  /* Placeholder images add 165px per card without information; show a slim banner with the tag */
+  .news-thumb { aspect-ratio: auto !important; height: 56px; background: repeating-linear-gradient(135deg, #F3F5F9 0 10px, #EAEEF5 10px 20px); }
+  .news-thumb > *:not(span) { display: none !important; }
+  .news-card { border-radius: 18px !important; }
+  #news { padding-top: 64px !important; padding-bottom: 64px !important; }
+  #news .reveal { gap: 12px !important; }
+  .news-card-body { padding: 12px 16px !important; gap: 6px !important; }
+  .news-card-body > div:not(.news-card-actions) { display: none; }
+  .news-card-body > p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .news-card-actions { margin-top: 4px !important; }
+  .news-open-btn { min-height: 44px; padding: 10px 16px !important; font-size: 14px !important; }
+}

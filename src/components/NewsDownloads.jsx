@@ -47,6 +47,7 @@ export default function NewsDownloads({ onOpenNews }) {
           >
             {/* Card Thumbnail Placeholder */}
             <div
+              className="news-thumb"
               style={{
                 position: 'relative',
                 aspectRatio: '245 / 165',
@@ -78,6 +79,7 @@ export default function NewsDownloads({ onOpenNews }) {
 
             {/* Card Details */}
             <div
+              className="news-card-body"
               style={{
                 flex: 1,
                 display: 'flex',
@@ -107,7 +109,7 @@ export default function NewsDownloads({ onOpenNews }) {
 
               <div style={{ flex: 1 }} />
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '12px' }}>
+              <div className="news-card-actions" style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '12px' }}>
                 <button
                   type="button"
                   onClick={(e) => {
