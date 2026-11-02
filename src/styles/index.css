@@ -314,3 +314,12 @@ input, textarea, select {
     gap: 12px;
   }
 }
+
+/* ================================================================
+   Phones (≤ 767px). Desktop rules above are unchanged.
+   ================================================================ */
+@media (max-width: 767px) {
+  /* Hero: the navbar already shows the logo; keep the first screen for the title and buttons */
+  .hero-visual { display: none !important; }
+  .hero-ctas > * { flex: 1 1 100%; justify-content: center; }
+}

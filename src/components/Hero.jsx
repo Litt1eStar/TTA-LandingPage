@@ -126,7 +126,7 @@ export default function Hero({ onOpenLogin, onShowResults }) {
             </p>
 
             {/* Action Buttons */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '8px' }}>
+            <div className="hero-ctas" style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '8px' }}>
               <button
                 onClick={onOpenLogin}
                 style={{
@@ -187,6 +187,7 @@ export default function Hero({ onOpenLogin, onShowResults }) {
 
           {/* Right Column: Floating Logo Visual */}
           <div
+            className="hero-visual"
             style={{
               position: 'relative',
               display: 'flex',
