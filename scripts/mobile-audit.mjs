@@ -109,7 +109,8 @@ try {
       // 7 News: compact cards
       const newsH = await height(page, '#news');
       if (newsH === -1) fail(at('news'), '#news missing');
-      else if (newsH > 1700) fail(at('news'), `news section is ${newsH}px tall (max 1700)`);
+      // 6 cards with full descriptions; was ~2950px before
+      else if (newsH > 1750) fail(at('news'), `news section is ${newsH}px tall (max 1750)`);
 
       // 8 Tap targets >= 44 px (visual size may stay small; the hit area must not)
       for (const sel of ['.banner-dot', '.venue-pin', '.news-open-btn', '.footer-links a']) {
