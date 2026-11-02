@@ -15,9 +15,12 @@ export default function Venues() {
     const el = scrollerRef.current;
     if (!el) return;
     const centre = () => { el.scrollLeft = mapScrollLeft(buildings, el.scrollWidth, el.clientWidth); };
+    let width = el.clientWidth;
+    // Phones fire resize when the URL bar shows/hides; only re-centre when the box width really changes
+    const onResize = () => { if (el.clientWidth !== width) { width = el.clientWidth; centre(); } };
     centre();
-    window.addEventListener('resize', centre);
-    return () => window.removeEventListener('resize', centre);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, []);
 
   return (
