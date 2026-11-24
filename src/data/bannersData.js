@@ -18,13 +18,5 @@ export const bannersData = [
     icon: 'emoji_events',
     theme: 'gold',
     alt: 'ถ้วยพระราชทาน'
-  },
-  {
-    id: 'mourning',
-    title: 'ไว้อาลัย',
-    subtitle: 'พื้นที่สำหรับ Banner ไว้อาลัย',
-    icon: 'local_florist',
-    theme: 'mourning',
-    alt: 'ไว้อาลัย'
   }
 ];
