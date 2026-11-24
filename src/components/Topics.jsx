@@ -37,7 +37,7 @@ export default function Topics({ onSelectTopic }) {
             aspectRatio: '1100 / 680'
           }}
         >
-          {/* SVG Circuit Line: passes through each card's pin (top-centre, mapX + 98, mapY) */}
+          {/* SVG Circuit Line: passes through each card's pin (top-centre, mapX + 90, mapY) */}
           <svg
             viewBox="0 0 1100 680"
             preserveAspectRatio="none"
@@ -51,7 +51,7 @@ export default function Topics({ onSelectTopic }) {
             aria-hidden="true"
           >
             <path
-              d="M98 30 C 210 30, 290 105, 399 105 C 510 105, 590 30, 700 30 C 810 30, 890 105, 1002 105 C 1160 105, 1160 455, 1002 455 C 890 455, 810 360, 700 360 C 590 360, 510 455, 399 455 C 290 455, 210 360, 98 360 C -60 360, -60 30, 98 30"
+              d="M90 30 C 180 30, 230 105, 320 105 C 410 105, 460 30, 550 30 C 640 30, 690 105, 780 105 C 870 105, 920 30, 1010 30 C 1150 30, 1150 455, 990 455 C 880 455, 820 360, 710 360 C 600 360, 540 455, 430 455 C 320 455, 260 360, 150 360 C -40 360, -40 30, 90 30"
               fill="none"
               stroke="#FF8A1F"
               strokeWidth="2.5"
@@ -85,7 +85,7 @@ export default function Topics({ onSelectTopic }) {
                   position: 'absolute',
                   left: topic.leftPct,
                   top: topic.topPct,
-                  width: '17.82%',
+                  width: '16.36%',
                   height: '29.41%',
                   containerType: 'inline-size',
                   cursor: 'pointer',
