@@ -169,7 +169,7 @@ export const topicsData = [
     building: 'ห้องประชุม CB1',
     date: 'รอประกาศ',
     icon: 'theater_comedy',
-    mascot: null,
+    mascot: '/assets/mascots/culture.webp',
     tone: 'orange',
     type: 'เดี่ยวและทีม',
     people: '1–16 คน',
