@@ -68,7 +68,7 @@ export default function App() {
   };
 
   const handleShowResults = () => {
-    showToast('การแข่งขันเสร็จสิ้นจะประกาศผลและมอบรางวัลอย่างเป็นทางการในวันที่ 7 กุมภาพันธ์ 2027');
+    showToast('รอประกาศกำหนดวันประกาศผลและมอบรางวัลอย่างเป็นทางการ');
   };
 
   const handleOpenNews = (newsItem) => {
