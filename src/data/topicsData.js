@@ -1,3 +1,6 @@
+// Keep existing rules/scoring/agenda data intact; flip to true once the organising committee finalises details.
+export const topicDetailsReady = false;
+
 export const categoryProfiles = {
   teach: {
     checkin: '07:30 – 08:30 น.',

@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { categoryProfiles } from '../data/topicsData';
+import { categoryProfiles, topicDetailsReady } from '../data/topicsData';
 import ImagePlaceholder from './ImagePlaceholder';
 
 export default function TopicModal({ topic, onClose, onToast }) {
   const [activeTab, setActiveTab] = useState(0);
+  const [selectedGroupIdx, setSelectedGroupIdx] = useState(0);
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const tabRefs = useRef([]);
@@ -49,9 +50,16 @@ export default function TopicModal({ topic, onClose, onToast }) {
     };
   }, []);
 
+  useEffect(() => {
+    setSelectedGroupIdx(0);
+    setActiveTab(0);
+  }, [topic?.id]);
+
   if (!topic) return null;
 
   const profile = categoryProfiles[topic.kind] || categoryProfiles.teach;
+  const groups = topic.groups || [];
+  const selectedGroup = groups[selectedGroupIdx] || groups[0] || null;
 
   const frameGradient =
     topic.tone === 'orange'
@@ -76,6 +84,10 @@ export default function TopicModal({ topic, onClose, onToast }) {
   };
 
   const handleDownloadRules = () => {
+    if (!topicDetailsReady) {
+      onToast?.(`เอกสาร${topic.name} กำลังอยู่ระหว่างจัดทำ (Coming soon)`);
+      return;
+    }
     onToast?.(`กำลังดาวน์โหลดเอกสารกติกา ${topic.name}`);
   };
 
@@ -262,8 +274,8 @@ export default function TopicModal({ topic, onClose, onToast }) {
             {topic.desc}
           </p>
 
-          {/* Competitions inside this category */}
-          {topic.groups && (
+          {/* Competitions / Subject groups inside this category */}
+          {groups.length > 0 && (
             <ul
               aria-label="รายการแข่งขันในประเภทนี้"
               className="topic-modal-groups"
@@ -277,20 +289,30 @@ export default function TopicModal({ topic, onClose, onToast }) {
                 gap: '8px'
               }}
             >
-              {topic.groups.map((g) => (
-                <li
-                  key={g.name}
-                  style={{
-                    padding: '6px 14px',
-                    borderRadius: '999px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                    color: '#0E1A33',
-                    font: '600 13px var(--font-family-base)'
-                  }}
-                >
-                  {g.name}
-                </li>
-              ))}
+              {groups.map((g, idx) => {
+                const isSelected = idx === selectedGroupIdx;
+                return (
+                  <li key={g.name}>
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setSelectedGroupIdx(idx)}
+                      style={{
+                        padding: '6px 14px',
+                        borderRadius: '999px',
+                        backgroundColor: isSelected ? '#0E1A33' : 'rgba(255, 255, 255, 0.94)',
+                        color: isSelected ? '#ffffff' : '#0E1A33',
+                        boxShadow: isSelected ? '0 6px 16px rgba(14, 26, 51, 0.3)' : 'none',
+                        font: `${isSelected ? 700 : 600} 13px var(--font-family-base)`,
+                        transition: 'background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      {g.name}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
 
@@ -352,8 +374,67 @@ export default function TopicModal({ topic, onClose, onToast }) {
             padding: '28px 34px 30px'
           }}
         >
+          {!topicDetailsReady && (
+            <div
+              key={`${activeTab}-${selectedGroup?.name || 'main'}`}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
+                gap: '12px',
+                minHeight: '200px',
+                padding: '32px 24px',
+                borderRadius: '20px',
+                backgroundColor: '#F6F8FC',
+                border: '1px solid var(--color-border-subtle)',
+                animation: 'ttaFadeUp 0.3s ease'
+              }}
+            >
+              <div
+                style={{
+                  width: '56px',
+                  height: '56px',
+                  borderRadius: '18px',
+                  background: frameGradient,
+                  color: '#ffffff',
+                  display: 'grid',
+                  placeItems: 'center',
+                  boxShadow: '0 12px 24px -12px rgba(14, 26, 51, 0.35)'
+                }}
+              >
+                <span className="icon" aria-hidden="true" style={{ fontSize: '28px' }}>
+                  {tabs[activeTab].icon}
+                </span>
+              </div>
+              {selectedGroup && (
+                <span
+                  style={{
+                    padding: '4px 14px',
+                    borderRadius: '999px',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid var(--color-border)',
+                    color: '#0E1A33',
+                    font: '600 13px var(--font-family-base)'
+                  }}
+                >
+                  {selectedGroup.name}
+                </span>
+              )}
+              <div style={{ font: '700 22px/1.3 var(--font-family-base)', color: '#0E1A33' }}>
+                {tabs[activeTab].label} — Coming soon
+              </div>
+              <p style={{ margin: 0, maxWidth: '460px', font: '400 15px/1.6 var(--font-family-base)', color: '#5B6478' }}>
+                {selectedGroup
+                  ? `รายละเอียด${tabs[activeTab].label}สำหรับ “${selectedGroup.name}” อยู่ระหว่างการยืนยันจากคณะกรรมการ จะประกาศให้ทราบเร็วๆ นี้`
+                  : `รายละเอียด${tabs[activeTab].label}ของ${topic.name} อยู่ระหว่างการยืนยันจากคณะกรรมการ จะประกาศให้ทราบเร็วๆ นี้`}
+              </p>
+            </div>
+          )}
+
           {/* Tab 0: กติกาการแข่งขัน (Rules) */}
-          {activeTab === 0 && (
+          {topicDetailsReady && activeTab === 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', animation: 'ttaFadeUp 0.3s ease' }}>
               {profile.rules.map((ruleText, idx) => (
                 <div
@@ -397,7 +478,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
           )}
 
           {/* Tab 1: สถานที่แข่ง (Venue) */}
-          {activeTab === 1 && (
+          {topicDetailsReady && activeTab === 1 && (
             <div
               style={{
                 display: 'grid',
@@ -497,7 +578,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
           )}
 
           {/* Tab 2: เกณฑ์การให้คะแนน (Scoring) */}
-          {activeTab === 2 && (
+          {topicDetailsReady && activeTab === 2 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', animation: 'ttaFadeUp 0.3s ease' }}>
               {profile.scoring.map((criterion, idx) => (
                 <div
@@ -554,7 +635,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
           )}
 
           {/* Tab 3: กำหนดการแข่งขัน (Agenda) */}
-          {activeTab === 3 && (
+          {topicDetailsReady && activeTab === 3 && (
             <div style={{ display: 'flex', flexDirection: 'column', animation: 'ttaFadeUp 0.3s ease' }}>
               <div
                 style={{
