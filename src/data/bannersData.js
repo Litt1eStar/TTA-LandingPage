@@ -9,7 +9,8 @@ export const bannersData = [
     subtitle: 'Thailand Teaching Academy Award 2027 (TTA ครั้งที่ 13)',
     icon: 'campaign',
     theme: 'brand',
-    alt: 'Thailand Teaching Academy Award 2027'
+    image: '/assets/website-cover.webp',
+    alt: 'Thailand Teaching Academy Award 2027 ครั้งที่ 13'
   },
   {
     id: 'royal-trophy',

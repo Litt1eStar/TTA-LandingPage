@@ -6,8 +6,9 @@ export default function Hero({ onOpenLogin, onShowResults }) {
       id="home"
       style={{
         position: 'relative',
+        minHeight: '760px',
         paddingTop: '100px',
-        paddingBottom: '44px',
+        paddingBottom: '60px',
         display: 'flex',
         alignItems: 'center',
         background: 'linear-gradient(135deg, #FFF3E6 0%, #FFFFFF 42%, #E6F1FF 100%)',
@@ -65,49 +66,12 @@ export default function Hero({ onOpenLogin, onShowResults }) {
         }}
       />
 
-      <div
-        className="tta-container"
-        style={{
-          position: 'relative',
-          width: '100%',
-          zIndex: 2,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'clamp(20px, 3vw, 32px)'
-        }}
-      >
-        {/* Full 16:5 Website Cover Banner (uncropped on both desktop and mobile) */}
-        <div
-          style={{
-            width: '100%',
-            borderRadius: 'clamp(16px, 2.2vw, 28px)',
-            overflow: 'hidden',
-            boxShadow: '0 24px 52px -24px rgba(14, 26, 51, 0.38)',
-            border: '1px solid rgba(255, 255, 255, 0.85)',
-            background: '#CFE9FF',
-            animation: 'ttaFadeUp 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards'
-          }}
-        >
-          <img
-            src="/assets/website-cover.webp"
-            alt="Thailand Teaching Academy Award 2027 ครั้งที่ 13"
-            width="2560"
-            height="800"
-            style={{
-              display: 'block',
-              width: '100%',
-              height: 'auto',
-              aspectRatio: '16 / 5',
-              objectFit: 'contain'
-            }}
-          />
-        </div>
-
+      <div className="tta-container" style={{ position: 'relative', width: '100%', zIndex: 2 }}>
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: 'clamp(24px, 3.5vw, 44px)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: '48px',
             alignItems: 'center'
           }}
         >
@@ -116,7 +80,7 @@ export default function Hero({ onOpenLogin, onShowResults }) {
             style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '16px',
+              gap: '24px',
               animation: 'ttaFadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards'
             }}
           >
@@ -124,8 +88,8 @@ export default function Hero({ onOpenLogin, onShowResults }) {
             <h1
               style={{
                 margin: 0,
-                fontSize: 'clamp(2rem, 4.2vw, 3.25rem)',
-                lineHeight: 1.12,
+                fontSize: 'clamp(2.5rem, 5.2vw, 3.85rem)',
+                lineHeight: 1.1,
                 fontWeight: 700,
                 letterSpacing: '-0.02em',
                 color: 'var(--color-ink-900)'
@@ -149,8 +113,8 @@ export default function Hero({ onOpenLogin, onShowResults }) {
             <p
               style={{
                 margin: 0,
-                fontSize: 'clamp(1rem, 1.75vw, 1.25rem)',
-                lineHeight: 1.55,
+                fontSize: 'clamp(1.1rem, 2vw, 1.35rem)',
+                lineHeight: 1.6,
                 fontWeight: 400,
                 color: 'var(--color-ink-500)',
                 maxWidth: '560px'
@@ -162,7 +126,7 @@ export default function Hero({ onOpenLogin, onShowResults }) {
             </p>
 
             {/* Action Buttons */}
-            <div className="hero-ctas" style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', marginTop: '4px' }}>
+            <div className="hero-ctas" style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '8px' }}>
               <button
                 onClick={onOpenLogin}
                 style={{
@@ -171,8 +135,8 @@ export default function Hero({ onOpenLogin, onShowResults }) {
                   gap: '10px',
                   font: '600 17px var(--font-family-base)',
                   color: '#ffffff',
-                  height: '52px',
-                  padding: '0 28px',
+                  height: '56px',
+                  padding: '0 32px',
                   borderRadius: '16px',
                   background: 'var(--gradient-primary)',
                   boxShadow: 'var(--shadow-primary)',
@@ -199,8 +163,8 @@ export default function Hero({ onOpenLogin, onShowResults }) {
                   gap: '10px',
                   font: '600 17px var(--font-family-base)',
                   color: '#ffffff',
-                  height: '52px',
-                  padding: '0 28px',
+                  height: '56px',
+                  padding: '0 30px',
                   borderRadius: '16px',
                   background: 'var(--gradient-blue)',
                   boxShadow: 'var(--shadow-blue)',
@@ -221,7 +185,7 @@ export default function Hero({ onOpenLogin, onShowResults }) {
             </div>
           </div>
 
-          {/* Right Column: Event Highlights Card (Desktop) */}
+          {/* Right Column: Floating Logo Visual */}
           <div
             className="hero-visual"
             style={{
@@ -231,36 +195,33 @@ export default function Hero({ onOpenLogin, onShowResults }) {
               alignItems: 'center'
             }}
           >
+            {/* Soft Radial Glow */}
             <div
               style={{
-                width: '100%',
-                maxWidth: '520px',
-                padding: '24px 28px',
-                borderRadius: '24px',
-                background: 'rgba(255, 255, 255, 0.86)',
-                border: '1px solid rgba(225, 230, 239, 0.9)',
-                boxShadow: '0 20px 44px -24px rgba(14, 26, 51, 0.25)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gap: '16px',
-                textAlign: 'center'
+                position: 'absolute',
+                inset: '6% 6%',
+                borderRadius: '50%',
+                background: 'radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%)',
+                filter: 'blur(10px)',
+                zIndex: 1
               }}
-            >
-              <div>
-                <div style={{ fontSize: '28px', fontWeight: 800, color: 'var(--color-primary)', lineHeight: 1.1 }}>10</div>
-                <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-ink-500)', marginTop: '4px' }}>สถาบันเครือข่าย</div>
-              </div>
-              <div style={{ borderLeft: '1px solid var(--color-border-subtle)', borderRight: '1px solid var(--color-border-subtle)', padding: '0 8px' }}>
-                <div style={{ fontSize: '28px', fontWeight: 800, color: 'var(--color-blue)', lineHeight: 1.1 }}>17</div>
-                <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-ink-500)', marginTop: '4px' }}>รายการแข่งขัน</div>
-              </div>
-              <div>
-                <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-ink-900)', lineHeight: 1.25 }}>6–8 ก.พ.</div>
-                <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-ink-500)', marginTop: '4px' }}>2027 · มจธ.</div>
-              </div>
-            </div>
+            />
+
+            <img
+              src="/assets/logo.webp"
+              alt="Thailand Teaching Academy Award 2027"
+              style={{
+                position: 'relative',
+                zIndex: 2,
+                width: '100%',
+                maxWidth: '560px',
+                aspectRatio: '1400/632',
+                height: 'auto',
+                display: 'block',
+                filter: 'drop-shadow(0 24px 34px rgba(31, 90, 200, 0.16))',
+                animation: 'ttaFloat 6s ease-in-out infinite'
+              }}
+            />
           </div>
         </div>
       </div>

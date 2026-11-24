@@ -122,9 +122,7 @@ export default function BannerSlider() {
           maxWidth: '1200px',
           margin: '0 auto',
           aspectRatio: '16 / 5',
-          // Phones get a taller box; a real banner image is cropped to fit (object-fit: cover)
-          minHeight: '180px',
-          borderRadius: '24px',
+          borderRadius: 'clamp(14px, 2vw, 24px)',
           overflow: 'hidden',
           boxShadow: '0 24px 50px -30px rgba(14, 26, 51, 0.45)'
         }}
@@ -164,7 +162,7 @@ export default function BannerSlider() {
                 <img
                   src={banner.image}
                   alt={banner.alt}
-                  style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
+                  style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }}
                 />
               ) : (
                 <BannerPlaceholder banner={banner} />
