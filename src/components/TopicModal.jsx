@@ -205,27 +205,45 @@ export default function TopicModal({ topic, onClose, onToast }) {
               flexWrap: 'wrap'
             }}
           >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              <div
-                style={{
-                  font: '600 13px ui-monospace, Menlo, monospace',
-                  letterSpacing: '0.1em',
-                  opacity: 0.95
-                }}
-              >
-                รายการแข่งขันที่ {topic.n}
-              </div>
-              <h2
-                style={{
-                  margin: 0,
-                  font: '700 38px/1.15 var(--font-family-base)',
-                  letterSpacing: '-0.01em'
-                }}
-              >
-                {topic.name}
-              </h2>
-              <div style={{ font: '500 16px var(--font-family-base)', opacity: 0.92 }}>
-                {topic.sub}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              {topic.mascot && (
+                <img
+                  src={topic.mascot}
+                  alt=""
+                  width="56"
+                  height="56"
+                  decoding="async"
+                  style={{
+                    width: '56px',
+                    height: '56px',
+                    objectFit: 'contain',
+                    flexShrink: 0,
+                    filter: 'drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22))'
+                  }}
+                />
+              )}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <div
+                  style={{
+                    font: '600 13px ui-monospace, Menlo, monospace',
+                    letterSpacing: '0.1em',
+                    opacity: 0.95
+                  }}
+                >
+                  รายการแข่งขันที่ {topic.n}
+                </div>
+                <h2
+                  style={{
+                    margin: 0,
+                    font: '700 38px/1.15 var(--font-family-base)',
+                    letterSpacing: '-0.01em'
+                  }}
+                >
+                  {topic.name}
+                </h2>
+                <div style={{ font: '500 16px var(--font-family-base)', opacity: 0.92 }}>
+                  {topic.sub}
+                </div>
               </div>
             </div>
 

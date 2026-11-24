@@ -128,16 +128,33 @@ export default function Topics({ onSelectTopic }) {
                     >
                       {topic.name}
                     </div>
-                    <span
-                      className="icon"
-                      aria-hidden="true"
-                      style={{
-                        fontSize: '25cqw',
-                        color: iconColor
-                      }}
-                    >
-                      {topic.icon}
-                    </span>
+                    {topic.mascot ? (
+                      <img
+                        src={topic.mascot}
+                        alt=""
+                        width="80"
+                        height="80"
+                        loading="lazy"
+                        decoding="async"
+                        style={{
+                          width: '34cqw',
+                          height: '34cqw',
+                          objectFit: 'contain',
+                          display: 'block'
+                        }}
+                      />
+                    ) : (
+                      <span
+                        className="icon"
+                        aria-hidden="true"
+                        style={{
+                          fontSize: '25cqw',
+                          color: iconColor
+                        }}
+                      >
+                        {topic.icon}
+                      </span>
+                    )}
                     <div
                       style={{
                         flex: 'none',
@@ -257,9 +274,36 @@ export default function Topics({ onSelectTopic }) {
                     <div style={{ font: '700 17px var(--font-family-base)', color: '#0E1A33' }}>
                       {topic.name}
                     </div>
-                    <span className="icon" aria-hidden="true" style={{ fontSize: '40px', color: iconColor }}>
-                      {topic.icon}
-                    </span>
+                    {topic.mascot ? (
+                      <img
+                        src={topic.mascot}
+                        alt=""
+                        width="64"
+                        height="64"
+                        loading="lazy"
+                        decoding="async"
+                        style={{
+                          width: '64px',
+                          height: '64px',
+                          objectFit: 'contain',
+                          display: 'block'
+                        }}
+                      />
+                    ) : (
+                      <span
+                        className="icon"
+                        aria-hidden="true"
+                        style={{
+                          fontSize: '40px',
+                          height: '64px',
+                          display: 'grid',
+                          placeItems: 'center',
+                          color: iconColor
+                        }}
+                      >
+                        {topic.icon}
+                      </span>
+                    )}
                     <div
                       style={{
                         width: '100%',
