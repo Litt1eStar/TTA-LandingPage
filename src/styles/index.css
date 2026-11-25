@@ -264,10 +264,9 @@ input, textarea, select {
   }
 }
 
-/* Banner slider: phones swipe and use the dots, so the arrows and size tag would only crowd it */
+/* Banner slider: phones swipe and use the dots, so the arrows would only crowd it */
 @media (max-width: 767px) {
-  .banner-arrow,
-  .banner-size-tag {
+  .banner-arrow {
     display: none !important;
   }
 }

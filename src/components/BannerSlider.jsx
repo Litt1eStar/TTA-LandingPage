@@ -3,7 +3,7 @@ import { bannersData } from '../data/bannersData';
 
 const AUTOPLAY_MS = 6000;
 
-// Placeholder backgrounds per theme; the mourning banner stays in black and grey
+// Backgrounds for a slide whose banner image has not arrived yet; it shows its title and Coming soon
 const themes = {
   brand: {
     background: 'linear-gradient(120deg, #FFB21E 0%, #FF6A1A 45%, #1F7BFF 100%)',
@@ -39,15 +39,6 @@ function BannerPlaceholder({ banner }) {
         overflow: 'hidden'
       }}
     >
-      {/* Diagonal stripes mark this as a placeholder, not a finished design */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: 'repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 18px, transparent 18px 36px)'
-        }}
-      />
       <span className="icon" aria-hidden="true" style={{ position: 'relative', fontSize: 'clamp(34px, 5vw, 64px)' }}>
         {banner.icon}
       </span>
@@ -58,18 +49,18 @@ function BannerPlaceholder({ banner }) {
         {banner.subtitle}
       </div>
       <span
-        className="banner-size-tag"
+        className="banner-coming-soon"
         style={{
           position: 'relative',
           marginTop: '6px',
           padding: '4px 12px',
           borderRadius: '999px',
-          border: '1px dashed currentColor',
-          font: '600 12px var(--font-family-base)',
-          opacity: 0.8
+          border: '1px solid currentColor',
+          font: '600 14px var(--font-family-base)',
+          letterSpacing: '0.04em'
         }}
       >
-        Banner placeholder · 1920 × 600
+        Coming soon
       </span>
     </div>
   );
