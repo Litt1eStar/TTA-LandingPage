@@ -5,6 +5,7 @@
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import path from 'node:path';
+import { venueBuildings } from '../src/data/venuesData.js';
 
 const BASE = process.env.LANDING_URL || 'http://localhost:4317';
 const VH = 800;
@@ -100,11 +101,11 @@ try {
         return { missing: false, count: all.length, outside };
       });
       if (pins.missing) fail(at('venues'), 'map scroller missing');
-      if (pins.count !== 5) fail(at('venues'), `found ${pins.count} building pin(s), want 5`);
+      if (pins.count !== venueBuildings.length) fail(at('venues'), `found ${pins.count} building pin(s), want ${venueBuildings.length}`);
       if (!pins.missing && pins.outside) fail(at('venues'), `${pins.outside} building pin(s) outside the visible map`);
       if (!(await shown(page, '.venue-list'))) fail(at('venues'), 'building list not shown');
       const venueItems = await page.$$eval('.venue-list > li', els => els.length);
-      if (venueItems !== 5) fail(at('venues'), `building list has ${venueItems} items, want 5`);
+      if (venueItems !== venueBuildings.length) fail(at('venues'), `building list has ${venueItems} items, want ${venueBuildings.length}`);
 
       // 7 News: compact cards
       const newsH = await height(page, '#news');
