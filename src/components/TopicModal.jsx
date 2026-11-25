@@ -87,23 +87,12 @@ export default function TopicModal({ topic, onClose, onToast }) {
   // Tabs whose content has not been published yet show the Coming soon panel instead
   const tabReady = topicDetailsReady && Boolean([details.rules, true, details.scoring, details.agenda][activeTab]);
 
-  // No downloadable documents yet
-  const handleDownloadRules = () => {
-    onToast?.(`เอกสาร${topic.name} กำลังอยู่ระหว่างจัดทำ (Coming soon)`);
-  };
+  // A date the organisers have not announced reads Coming soon in the modal, like the empty tabs
+  const dateText = topic.date === 'รอประกาศ' ? 'Coming soon' : topic.date;
 
   const handleOpenMap = () => {
     onToast?.(`กำลังเปิดแผนที่สำหรับ ${details.venue}`);
     window.open('https://maps.google.com/?q=King+Mongkut%27s+University+of+Technology+Thonburi', '_blank');
-  };
-
-  const handleOpenHotels = () => {
-    onToast?.('ดูรายชื่อโรงแรมใกล้เคียงในส่วน "ข่าวสารประชาสัมพันธ์"');
-    const el = document.getElementById('news');
-    if (el) {
-      onClose();
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
   };
 
   return (
@@ -275,7 +264,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
                 }}
               >
                 <span className="icon" aria-hidden="true" style={{ fontSize: '18px' }}>event</span>
-                {topic.date}
+                {dateText}
               </span>
             </div>
           </div>
@@ -516,7 +505,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
               >
                 <ImagePlaceholder
                   icon="map"
-                  text="แผนที่ / ภาพสถานที่แข่งขัน"
+                  text="ภาพสถานที่แข่งขัน · Coming soon"
                   height="100%"
                   borderRadius="20px"
                   style={{ minHeight: '240px' }}
@@ -541,11 +530,11 @@ export default function TopicModal({ topic, onClose, onToast }) {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px' }}>
                   <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: '#F6F8FC' }}>
                     <div style={{ font: '400 12px var(--font-family-base)', color: '#5B6478' }}>วันที่แข่งขัน</div>
-                    <div style={{ font: '600 15px var(--font-family-base)', marginTop: '2px' }}>{topic.date}</div>
+                    <div style={{ font: '600 15px var(--font-family-base)', marginTop: '2px' }}>{dateText}</div>
                   </div>
                   <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: '#F6F8FC' }}>
                     <div style={{ font: '400 12px var(--font-family-base)', color: '#5B6478' }}>เวลาลงทะเบียน</div>
-                    <div style={{ font: '600 15px var(--font-family-base)', marginTop: '2px' }}>{details.checkin || 'รอประกาศ'}</div>
+                    <div style={{ font: '600 15px var(--font-family-base)', marginTop: '2px' }}>{details.checkin || 'Coming soon'}</div>
                   </div>
                 </div>
 
@@ -571,25 +560,6 @@ export default function TopicModal({ topic, onClose, onToast }) {
                   >
                     <span className="icon" aria-hidden="true" style={{ fontSize: '20px' }}>map</span>
                     <span>เปิดแผนที่ Google Maps</span>
-                  </button>
-                  <button
-                    onClick={handleOpenHotels}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      height: '46px',
-                      padding: '0 18px',
-                      borderRadius: '14px',
-                      border: '1.5px solid #E1E6EF',
-                      backgroundColor: '#ffffff',
-                      color: '#0E1A33',
-                      font: '600 14px var(--font-family-base)',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    <span className="icon" aria-hidden="true" style={{ fontSize: '20px' }}>hotel</span>
-                    <span>โรงแรมใกล้เคียง</span>
                   </button>
                 </div>
               </div>
@@ -690,7 +660,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
                 <span className="icon" aria-hidden="true" style={{ fontSize: '20px', color: '#FF6A1A' }}>
                   calendar_month
                 </span>
-                <span>{topic.date}</span>
+                <span>{dateText}</span>
               </div>
 
               {details.agenda.map((slot, idx) => (
@@ -755,41 +725,6 @@ export default function TopicModal({ topic, onClose, onToast }) {
               ))}
             </div>
           )}
-        </div>
-
-        {/* Modal Action Bar */}
-        <div
-          style={{
-            flex: 'none',
-            display: 'flex',
-            gap: '12px',
-            flexWrap: 'wrap',
-            justifyContent: 'flex-end',
-            padding: '16px 34px 20px',
-            borderTop: '1px solid #EDEFF4',
-            backgroundColor: '#ffffff'
-          }}
-        >
-          <button
-            onClick={handleDownloadRules}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              height: '50px',
-              padding: '0 22px',
-              borderRadius: '14px',
-              border: '1.5px solid #E1E6EF',
-              backgroundColor: '#ffffff',
-              color: '#0E1A33',
-              font: '600 15px var(--font-family-base)',
-              cursor: 'pointer'
-            }}
-          >
-            <span className="icon" aria-hidden="true" style={{ fontSize: '20px' }}>download</span>
-            <span>ดาวน์โหลดเอกสาร</span>
-          </button>
         </div>
       </div>
     </div>
