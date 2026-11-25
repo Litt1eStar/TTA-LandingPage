@@ -183,14 +183,25 @@ export default function Hero({ onOpenLogin, onShowResults }) {
                 <span>สรุปผลรางวัล</span>
               </button>
             </div>
+
+            {/* Phones only: the main mascot under the buttons (the logo column is hidden there) */}
+            <img
+              className="hero-mascot-mobile"
+              src="/assets/mascot-main.webp"
+              alt=""
+              aria-hidden="true"
+              width="635"
+              height="720"
+            />
           </div>
 
-          {/* Right Column: Floating Logo Visual */}
+          {/* Right Column: floating logo with the main mascot (ant holding the trophy) */}
           <div
             className="hero-visual"
             style={{
               position: 'relative',
               display: 'flex',
+              flexDirection: 'column',
               justifyContent: 'center',
               alignItems: 'center'
             }}
@@ -220,6 +231,25 @@ export default function Hero({ onOpenLogin, onShowResults }) {
                 display: 'block',
                 filter: 'drop-shadow(0 24px 34px rgba(31, 90, 200, 0.16))',
                 animation: 'ttaFloat 6s ease-in-out infinite'
+              }}
+            />
+
+            <img
+              className="hero-mascot"
+              src="/assets/mascot-main.webp"
+              alt="มาสคอตมดถือถ้วยรางวัล TTA 2027"
+              width="635"
+              height="720"
+              style={{
+                position: 'relative',
+                zIndex: 3,
+                alignSelf: 'flex-end',
+                width: 'auto',
+                height: 'clamp(200px, 24vw, 300px)',
+                marginTop: '28px',
+                marginRight: '4%',
+                filter: 'drop-shadow(0 22px 26px rgba(160, 60, 10, 0.22))',
+                animation: 'ttaFloat 6s ease-in-out -3s infinite'
               }}
             />
           </div>

@@ -314,6 +314,9 @@ input, textarea, select {
   }
 }
 
+/* The phone copy of the hero mascot; the desktop one sits in .hero-visual */
+.hero-mascot-mobile { display: none; }
+
 /* ================================================================
    Phones (≤ 767px). Desktop rules above are unchanged.
    ================================================================ */
@@ -321,6 +324,14 @@ input, textarea, select {
   /* Hero: the navbar already shows the logo; keep the first screen for the title and buttons */
   .hero-visual { display: none !important; }
   .hero-ctas > * { flex: 1 1 100%; justify-content: center; }
+  .hero-mascot-mobile {
+    display: block;
+    align-self: center;
+    width: auto;
+    height: min(170px, 19vh);
+    margin-top: -4px;
+    filter: drop-shadow(0 14px 18px rgba(160, 60, 10, 0.2));
+  }
 }
 
 .stats-list { display: none; }
