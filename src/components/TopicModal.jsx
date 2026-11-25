@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { categoryProfiles, topicDetailsReady } from '../data/topicsData';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
+import { topicDetailsReady } from '../data/topicsData';
+import { resolveTopicDetails } from '../lib/topicDetails';
 import ImagePlaceholder from './ImagePlaceholder';
 
 export default function TopicModal({ topic, onClose, onToast }) {
@@ -57,9 +58,9 @@ export default function TopicModal({ topic, onClose, onToast }) {
 
   if (!topic) return null;
 
-  const profile = categoryProfiles[topic.kind] || categoryProfiles.teach;
   const groups = topic.groups || [];
   const selectedGroup = groups[selectedGroupIdx] || groups[0] || null;
+  const details = resolveTopicDetails(topic, selectedGroup);
 
   const frameGradient =
     topic.tone === 'orange'
@@ -83,16 +84,16 @@ export default function TopicModal({ topic, onClose, onToast }) {
     tabRefs.current[next]?.focus();
   };
 
+  // Tabs whose content has not been published yet show the Coming soon panel instead
+  const tabReady = topicDetailsReady && Boolean([details.rules, true, details.scoring, details.agenda][activeTab]);
+
+  // No downloadable documents yet
   const handleDownloadRules = () => {
-    if (!topicDetailsReady) {
-      onToast?.(`เอกสาร${topic.name} กำลังอยู่ระหว่างจัดทำ (Coming soon)`);
-      return;
-    }
-    onToast?.(`กำลังดาวน์โหลดเอกสารกติกา ${topic.name}`);
+    onToast?.(`เอกสาร${topic.name} กำลังอยู่ระหว่างจัดทำ (Coming soon)`);
   };
 
   const handleOpenMap = () => {
-    onToast?.(`กำลังเปิดแผนที่สำหรับ ${topic.venue}`);
+    onToast?.(`กำลังเปิดแผนที่สำหรับ ${details.venue}`);
     window.open('https://maps.google.com/?q=King+Mongkut%27s+University+of+Technology+Thonburi', '_blank');
   };
 
@@ -392,7 +393,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
             padding: '28px 34px 30px'
           }}
         >
-          {!topicDetailsReady && (
+          {!tabReady && (
             <div
               key={`${activeTab}-${selectedGroup?.name || 'main'}`}
               style={{
@@ -452,9 +453,9 @@ export default function TopicModal({ topic, onClose, onToast }) {
           )}
 
           {/* Tab 0: กติกาการแข่งขัน (Rules) */}
-          {topicDetailsReady && activeTab === 0 && (
+          {tabReady && activeTab === 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', animation: 'ttaFadeUp 0.3s ease' }}>
-              {profile.rules.map((ruleText, idx) => (
+              {details.rules.map((ruleText, idx) => (
                 <div
                   key={idx}
                   style={{
@@ -496,7 +497,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
           )}
 
           {/* Tab 1: สถานที่แข่ง (Venue) */}
-          {topicDetailsReady && activeTab === 1 && (
+          {tabReady && activeTab === 1 && (
             <div
               style={{
                 display: 'grid',
@@ -529,10 +530,10 @@ export default function TopicModal({ topic, onClose, onToast }) {
                   </span>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                     <div style={{ font: '700 20px/1.3 var(--font-family-base)', color: '#0E1A33' }}>
-                      {topic.venue}
+                      {details.venue}
                     </div>
                     <div style={{ font: '400 15px/1.5 var(--font-family-base)', color: '#5B6478' }}>
-                      {topic.building}
+                      {details.building}
                     </div>
                   </div>
                 </div>
@@ -544,7 +545,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
                   </div>
                   <div style={{ padding: '12px 14px', borderRadius: '14px', backgroundColor: '#F6F8FC' }}>
                     <div style={{ font: '400 12px var(--font-family-base)', color: '#5B6478' }}>เวลาลงทะเบียน</div>
-                    <div style={{ font: '600 15px var(--font-family-base)', marginTop: '2px' }}>{profile.checkin}</div>
+                    <div style={{ font: '600 15px var(--font-family-base)', marginTop: '2px' }}>{details.checkin || 'รอประกาศ'}</div>
                   </div>
                 </div>
 
@@ -596,9 +597,9 @@ export default function TopicModal({ topic, onClose, onToast }) {
           )}
 
           {/* Tab 2: เกณฑ์การให้คะแนน (Scoring) */}
-          {topicDetailsReady && activeTab === 2 && (
+          {tabReady && activeTab === 2 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', animation: 'ttaFadeUp 0.3s ease' }}>
-              {profile.scoring.map((criterion, idx) => (
+              {details.scoring.map((criterion, idx) => (
                 <div
                   key={idx}
                   style={{
@@ -646,14 +647,35 @@ export default function TopicModal({ topic, onClose, onToast }) {
               >
                 <span style={{ font: '600 16px var(--font-family-base)' }}>คะแนนรวม</span>
                 <span style={{ font: '700 24px var(--font-family-base)' }}>
-                  100 <span style={{ font: '500 13px var(--font-family-base)', opacity: 0.8 }}>คะแนน</span>
+                  {details.scoringTotal} <span style={{ font: '500 13px var(--font-family-base)', opacity: 0.8 }}>คะแนน</span>
                 </span>
               </div>
+
+              {details.scoringNote && (
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '10px',
+                    alignItems: 'flex-start',
+                    padding: '12px 16px',
+                    borderRadius: '14px',
+                    border: '1px solid var(--color-border-subtle)',
+                    backgroundColor: '#ffffff',
+                    font: '400 14px/1.6 var(--font-family-base)',
+                    color: '#3A4560'
+                  }}
+                >
+                  <span className="icon" aria-hidden="true" style={{ flex: 'none', fontSize: '20px', color: '#FF6A1A' }}>
+                    emoji_events
+                  </span>
+                  <span>{details.scoringNote}</span>
+                </div>
+              )}
             </div>
           )}
 
           {/* Tab 3: กำหนดการแข่งขัน (Agenda) */}
-          {topicDetailsReady && activeTab === 3 && (
+          {tabReady && activeTab === 3 && (
             <div style={{ display: 'flex', flexDirection: 'column', animation: 'ttaFadeUp 0.3s ease' }}>
               <div
                 style={{
@@ -671,9 +693,20 @@ export default function TopicModal({ topic, onClose, onToast }) {
                 <span>{topic.date}</span>
               </div>
 
-              {profile.agenda.map((slot, idx) => (
+              {details.agenda.map((slot, idx) => (
+                <Fragment key={idx}>
+                {slot.day && slot.day !== details.agenda[idx - 1]?.day && (
+                  <div
+                    style={{
+                      margin: idx === 0 ? '0 0 6px' : '14px 0 6px',
+                      font: '700 14px var(--font-family-base)',
+                      color: '#FF6A1A'
+                    }}
+                  >
+                    {slot.day}
+                  </div>
+                )}
                 <div
-                  key={idx}
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '72px 24px minmax(0, 1fr)',
@@ -718,6 +751,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
                     {slot.text}
                   </div>
                 </div>
+                </Fragment>
               ))}
             </div>
           )}
