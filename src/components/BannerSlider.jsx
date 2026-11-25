@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { bannersData } from '../data/bannersData';
 
+const slides = bannersData.filter((b) => !b.hidden);
+
 const AUTOPLAY_MS = 6000;
 
 // Backgrounds for a slide whose banner image has not arrived yet; it shows its title and Coming soon
@@ -70,7 +72,7 @@ export default function BannerSlider() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStartX = useRef(null);
-  const count = bannersData.length;
+  const count = slides.length;
 
   const goTo = useCallback((i) => setIndex(((i % count) + count) % count), [count]);
 
@@ -140,7 +142,7 @@ export default function BannerSlider() {
             transition: 'transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)'
           }}
         >
-          {bannersData.map((banner, i) => (
+          {slides.map((banner, i) => (
             <div
               key={banner.id}
               role="group"
@@ -183,7 +185,7 @@ export default function BannerSlider() {
                 zIndex: 2
               }}
             >
-              {bannersData.map((banner, i) => (
+              {slides.map((banner, i) => (
                 <button
                   key={banner.id}
                   type="button"

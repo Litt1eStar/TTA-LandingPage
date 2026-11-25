@@ -7,6 +7,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { venueBuildings } from '../src/data/venuesData.js';
 import { showSections } from '../src/data/sectionsData.js';
+import { bannersData } from '../src/data/bannersData.js';
+
+// Dots only show when the slider has more than one slide
+const bannerSlides = bannersData.filter((b) => !b.hidden).length;
 
 const BASE = process.env.LANDING_URL || 'http://localhost:4317';
 const VH = 800;
@@ -126,7 +130,7 @@ try {
       }
 
       // 8 Tap targets >= 44 px (visual size may stay small; the hit area must not)
-      const tapTargets = ['.banner-dot', '.venue-pin', ...(showSections.news ? ['.news-open-btn'] : []), '.footer-links a'];
+      const tapTargets = [...(bannerSlides > 1 ? ['.banner-dot'] : []), '.venue-pin', ...(showSections.news ? ['.news-open-btn'] : []), '.footer-links a'];
       for (const sel of tapTargets) {
         const found = await page.$$eval(sel, els => els
           .map(e => ({ e, r: e.getBoundingClientRect() }))

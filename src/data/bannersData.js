@@ -2,6 +2,7 @@
 // Until then each slide shows a placeholder in its theme. To use a real banner, put the file in
 // public/banners/ and add `image: '/banners/<file>'` (recommended size 1920×600, ratio 16:5).
 // `alt` describes the banner for screen readers once an image is in place.
+// `hidden: true` keeps a slide out of the slider until its banner file arrives.
 export const bannersData = [
   {
     id: 'event',
@@ -18,6 +19,7 @@ export const bannersData = [
     subtitle: 'รางวัลถ้วยพระราชทานสำหรับสถาบันชนะเลิศ',
     icon: 'emoji_events',
     theme: 'gold',
-    alt: 'ถ้วยพระราชทาน'
+    alt: 'ถ้วยพระราชทาน',
+    hidden: true // waiting for the real banner file
   }
 ];
