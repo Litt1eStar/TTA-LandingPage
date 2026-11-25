@@ -1,10 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { scheduleSteps, getCurrentStep } from '../data/scheduleData';
 
+const RECHECK_MS = 60 * 1000;
+
+// The step happening now, kept current while the page stays open: rechecked every minute and
+// whenever the tab comes back into view (timers are throttled in background tabs and asleep laptops).
+function useCurrentStep() {
+  const [currentStep, setCurrentStep] = useState(() => getCurrentStep());
+  useEffect(() => {
+    const recheck = () => setCurrentStep(getCurrentStep());
+    const timer = setInterval(recheck, RECHECK_MS);
+    const onVisible = () => document.visibilityState === 'visible' && recheck();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
+  return currentStep;
+}
+
 export default function Schedule() {
-  // "ขณะนี้" follows today's date; activeStep is whichever step the viewer is looking at
-  const [currentStep] = useState(() => getCurrentStep());
-  const [activeStep, setActiveStep] = useState(currentStep);
+  // The highlighted step follows today's date only; the steps cannot be clicked
+  const currentStep = useCurrentStep();
 
   return (
     <section
@@ -53,7 +71,7 @@ export default function Schedule() {
           style={{ background: 'linear-gradient(90deg, #FFD34D, #FF8A1F)' }}
         />
         <p className="section-subtitle" style={{ color: 'rgba(255, 255, 255, 0.85)' }}>
-          แตะที่แต่ละขั้นตอนเพื่อดูสถานะและรายละเอียด
+          ขั้นตอนที่ไฮไลต์คือช่วงที่กำลังดำเนินการอยู่ขณะนี้
         </p>
       </div>
 
@@ -93,23 +111,19 @@ export default function Schedule() {
           >
             {scheduleSteps.map((s, i) => {
               const isHigh = i % 2 === 0;
-              const isActive = s.step === activeStep;
+              const isActive = s.step === currentStep;
               const paddingTop = isHigh ? '0px' : '150px';
 
               return (
                 <div
                   key={s.step}
-                  onClick={() => setActiveStep(s.step)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => e.key === 'Enter' && setActiveStep(s.step)}
+                  aria-current={isActive ? 'step' : undefined}
                   style={{
                     position: 'relative',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
-                    paddingTop,
-                    cursor: 'pointer'
+                    paddingTop
                   }}
                   className="schedule-step-node"
                 >
@@ -125,12 +139,11 @@ export default function Schedule() {
                       flexDirection: 'column',
                       alignItems: 'center',
                       gap: '10px',
-                      paddingTop: '18px',
-                      transition: 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)'
+                      paddingTop: '18px'
                     }}
                     className="step-pillar"
                   >
-                    {s.step === currentStep && (
+                    {isActive && (
                       <span
                         className="schedule-now"
                         style={{
@@ -276,11 +289,11 @@ export default function Schedule() {
           }}
         >
           {scheduleSteps.map((s) => {
-            const isActive = s.step === activeStep;
+            const isActive = s.step === currentStep;
             return (
               <div
                 key={s.step}
-                onClick={() => setActiveStep(s.step)}
+                aria-current={isActive ? 'step' : undefined}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -289,9 +302,7 @@ export default function Schedule() {
                   borderRadius: '20px',
                   backgroundColor: isActive ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.12)',
                   border: isActive ? '1.5px solid #FFB21E' : '1px solid rgba(255, 255, 255, 0.18)',
-                  backdropFilter: 'blur(8px)',
-                  cursor: 'pointer',
-                  transition: 'all 0.25s ease'
+                  backdropFilter: 'blur(8px)'
                 }}
               >
                 <div
@@ -314,7 +325,7 @@ export default function Schedule() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ font: '700 13px ui-monospace', opacity: 0.85 }}>{s.n}</span>
                     <div style={{ font: '700 17px var(--font-family-base)' }}>{s.title}</div>
-                    {s.step === currentStep && (
+                    {isActive && (
                       <span
                         className="schedule-now"
                         style={{
@@ -340,10 +351,6 @@ export default function Schedule() {
       </div>
 
       <style>{`
-        .step-pillar:hover {
-          transform: translateY(-6px);
-        }
-
         @media (min-width: 992px) {
           .schedule-desktop-view {
             display: block;
