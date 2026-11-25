@@ -6,6 +6,7 @@ import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import path from 'node:path';
 import { venueBuildings } from '../src/data/venuesData.js';
+import { showSections } from '../src/data/sectionsData.js';
 
 const BASE = process.env.LANDING_URL || 'http://localhost:4317';
 const VH = 800;
@@ -74,15 +75,24 @@ try {
       if (heroH === -1) fail(at('hero'), '#home missing');
       else if (heroH > VH) fail(at('hero'), `hero is ${heroH}px tall (max ${VH})`);
 
+      // Hidden sections must not render at all
+      for (const [key, sel] of [['stats', '.stat-card'], ['statsTable', '.stats-list'], ['news', '#news'], ['sponsors', '#sponsors']]) {
+        if (!showSections[key] && (await page.$(sel))) fail(at(key), `${sel} is on the page but the section is hidden`);
+      }
+
       // 2 Stats cards: two per row
+      if (showSections.stats) {
       const statCols = await page.$$eval('.stat-card', els => new Set(els.slice(0, 4).map(e => Math.round(e.getBoundingClientRect().left))).size);
       if (statCols !== 2) fail(at('stats'), `stat cards use ${statCols} column(s), want 2`);
+      }
 
       // 3 Stats table: phone list instead of the wide table, all 17 counts
+      if (showSections.statsTable) {
       if (await shown(page, '.stats-table-desktop')) fail(at('stats-table'), 'wide table still shown');
       if (!(await shown(page, '.stats-list'))) fail(at('stats-table'), 'phone list not shown');
       const statRows = await page.$$eval('.stats-list [data-count]', els => els.length);
       if (statRows !== 17) fail(at('stats-table'), `phone list has ${statRows} counts, want 17`);
+      }
 
       // 4 Topics: two per row
       const topicCols = await page.$$eval('.topics-mobile-grid [role=button]', els => new Set(els.map(e => Math.round(e.getBoundingClientRect().left))).size);
@@ -108,13 +118,16 @@ try {
       if (venueItems !== venueBuildings.length) fail(at('venues'), `building list has ${venueItems} items, want ${venueBuildings.length}`);
 
       // 7 News: compact cards
+      if (showSections.news) {
       const newsH = await height(page, '#news');
       if (newsH === -1) fail(at('news'), '#news missing');
       // 6 cards with full descriptions; was ~2950px before
       else if (newsH > 1750) fail(at('news'), `news section is ${newsH}px tall (max 1750)`);
+      }
 
       // 8 Tap targets >= 44 px (visual size may stay small; the hit area must not)
-      for (const sel of ['.banner-dot', '.venue-pin', '.news-open-btn', '.footer-links a']) {
+      const tapTargets = ['.banner-dot', '.venue-pin', ...(showSections.news ? ['.news-open-btn'] : []), '.footer-links a'];
+      for (const sel of tapTargets) {
         const found = await page.$$eval(sel, els => els
           .map(e => ({ e, r: e.getBoundingClientRect() }))
           .filter(({ r }) => r.width > 0 && r.height > 0)
@@ -149,7 +162,7 @@ try {
   try {
     const { ctx, page } = await openPage(browser, 1280);
     try {
-      for (const sel of ['.hero-visual', '.stats-table-desktop', '.topics-desktop-circuit']) {
+      for (const sel of ['.hero-visual', ...(showSections.statsTable ? ['.stats-table-desktop'] : []), '.topics-desktop-circuit']) {
         if (!(await shown(page, sel))) fail(`${sel}@1280`, 'missing on desktop');
       }
       for (const sel of ['.stats-list', '.venue-list']) {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { showSections } from '../data/sectionsData';
 
 export default function Navbar({ onOpenLogin, onNavigate }) {
   const [scrolled, setScrolled] = useState(false);
@@ -10,8 +11,8 @@ export default function Navbar({ onOpenLogin, onNavigate }) {
     { id: 'topics', label: 'หัวข้อการแข่งขัน' },
     { id: 'schedule', label: 'กำหนดการ' },
     { id: 'venues', label: 'สถานที่แข่งขัน' },
-    { id: 'news', label: 'ข่าวสาร' }
-  ];
+    showSections.news && { id: 'news', label: 'ข่าวสาร' }
+  ].filter(Boolean);
 
   useEffect(() => {
     const handleScroll = () => {

@@ -16,6 +16,7 @@ import Sponsors from './components/Sponsors';
 import Footer from './components/Footer';
 import BackToTop from './components/BackToTop';
 import useReveal from './hooks/useReveal';
+import { showSections } from './data/sectionsData';
 
 const PORTAL_URL = 'https://tta.portal.cmm.works/';
 const SPLASH_SEEN_KEY = 'tta-splash-seen';
@@ -103,14 +104,14 @@ export default function App() {
       <main id="main" tabIndex={-1}>
         <Hero onOpenLogin={handleOpenLogin} onShowResults={handleShowResults} />
         <BannerSlider />
-        <Stats />
-        <StatsTable />
+        {showSections.stats && <Stats />}
+        {showSections.statsTable && <StatsTable />}
         <Topics onSelectTopic={handleSelectTopic} />
         <Schedule />
         <Venues />
-        <NewsDownloads onOpenNews={handleOpenNews} />
+        {showSections.news && <NewsDownloads onOpenNews={handleOpenNews} />}
         <Universities />
-        <Sponsors />
+        {showSections.sponsors && <Sponsors />}
       </main>
 
       {/* Footer */}

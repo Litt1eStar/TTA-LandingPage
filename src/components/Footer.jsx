@@ -1,4 +1,5 @@
 import React from 'react';
+import { showSections } from '../data/sectionsData';
 
 export default function Footer() {
   return (
@@ -69,9 +70,11 @@ export default function Footer() {
             <a href="#venues" style={{ color: 'rgba(255, 255, 255, 0.85)' }}>
               สถานที่แข่งขัน
             </a>
-            <a href="#news" style={{ color: 'rgba(255, 255, 255, 0.85)' }}>
-              ข่าวสาร
-            </a>
+            {showSections.news && (
+              <a href="#news" style={{ color: 'rgba(255, 255, 255, 0.85)' }}>
+                ข่าวสาร
+              </a>
+            )}
           </div>
         </div>
 
