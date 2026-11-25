@@ -30,6 +30,12 @@ describe('resolveTopicDetails', () => {
     expect(civil.building).toContain('ลานปูน');
   });
 
+  it('does not give สอนทฤษฎี groups the สอนปฏิบัติ group details that share their names', () => {
+    const theory = topicsData.find((t) => t.name === 'สอนทฤษฎี');
+    const card = resolveTopicDetails(theory);
+    theory.groups.forEach((g) => expect(resolveTopicDetails(theory, g)).toEqual(card));
+  });
+
   it('leaves a missing field empty instead of borrowing sample text', () => {
     const culture = topicsData.find((t) => t.name === 'ศิลปวัฒนธรรม');
     expect(resolveTopicDetails(culture, culture.groups[0]).agenda).toBeNull();

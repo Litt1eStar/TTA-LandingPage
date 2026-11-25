@@ -268,7 +268,9 @@ export const topicDetailsById = {
   9: pitchingDetails
 };
 
-export const groupDetailsByName = {
-  ...practiceGroupDetails,
-  ...cultureGroupDetails
+// Group details by topic id, then group name. Keyed by topic too because สอนทฤษฎี and สอนปฏิบัติ
+// use the same group names (กลุ่มสาขาวิชาไฟฟ้า, ...) but only สอนปฏิบัติ groups have their own details.
+export const groupDetailsByTopicId = {
+  2: practiceGroupDetails,
+  3: cultureGroupDetails
 };
