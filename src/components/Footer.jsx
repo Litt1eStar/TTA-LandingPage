@@ -45,6 +45,10 @@ export default function Footer() {
             <img
               src="/assets/logo-white.webp"
               alt="TTA KMUTT"
+              width="200"
+              height="90"
+              loading="lazy"
+              decoding="async"
               style={{ height: '42px', width: 'auto', display: 'block', opacity: 0.95 }}
             />
           </div>

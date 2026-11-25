@@ -155,6 +155,11 @@ export default function BannerSlider() {
                 <img
                   src={banner.image}
                   alt={banner.alt}
+                  width="2560"
+                  height="800"
+                  fetchPriority={i === 0 ? 'high' : 'auto'}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
                   style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }}
                 />
               ) : (

@@ -20,6 +20,18 @@
   }
 }
 
+/* Above-the-fold hero animation: keeps opacity >= 0.01 at frame 0 so FCP/LCP are registered immediately */
+@keyframes ttaHeroSlideUp {
+  from {
+    opacity: 0.99;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes ttaFadeDown {
   from {
     opacity: 0;

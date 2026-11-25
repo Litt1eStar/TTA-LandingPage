@@ -1,22 +1,24 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import Navbar from './components/Navbar';
 import IntroSplash from './components/IntroSplash';
 import Hero from './components/Hero';
 import BannerSlider from './components/BannerSlider';
-import Stats from './components/Stats';
-import StatsTable from './components/StatsTable';
 import Topics from './components/Topics';
-import TopicModal from './components/TopicModal';
 import Schedule from './components/Schedule';
 import Venues from './components/Venues';
-import NewsDownloads from './components/NewsDownloads';
 import Universities from './components/Universities';
 import Toast from './components/Toast';
-import Sponsors from './components/Sponsors';
 import Footer from './components/Footer';
 import BackToTop from './components/BackToTop';
 import useReveal from './hooks/useReveal';
 import { showSections } from './data/sectionsData';
+
+// Lazy-load the heavy detail modal and conditionally hidden sections so they don't bloat the initial JS bundle
+const TopicModal = lazy(() => import('./components/TopicModal'));
+const Stats = lazy(() => import('./components/Stats'));
+const StatsTable = lazy(() => import('./components/StatsTable'));
+const NewsDownloads = lazy(() => import('./components/NewsDownloads'));
+const Sponsors = lazy(() => import('./components/Sponsors'));
 
 const PORTAL_URL = 'https://tta.portal.cmm.works/';
 const SPLASH_SEEN_KEY = 'tta-splash-seen';
@@ -104,14 +106,20 @@ export default function App() {
       <main id="main" tabIndex={-1}>
         <Hero onOpenLogin={handleOpenLogin} onShowResults={handleShowResults} />
         <BannerSlider />
-        {showSections.stats && <Stats />}
-        {showSections.statsTable && <StatsTable />}
+        <Suspense fallback={null}>
+          {showSections.stats && <Stats />}
+          {showSections.statsTable && <StatsTable />}
+        </Suspense>
         <Topics onSelectTopic={handleSelectTopic} />
         <Schedule />
         <Venues />
-        {showSections.news && <NewsDownloads onOpenNews={handleOpenNews} />}
+        <Suspense fallback={null}>
+          {showSections.news && <NewsDownloads onOpenNews={handleOpenNews} />}
+        </Suspense>
         <Universities />
-        {showSections.sponsors && <Sponsors />}
+        <Suspense fallback={null}>
+          {showSections.sponsors && <Sponsors />}
+        </Suspense>
       </main>
 
       {/* Footer */}
@@ -119,11 +127,13 @@ export default function App() {
 
       {/* Topic Detail Modal */}
       {selectedTopic && (
-        <TopicModal
-          topic={selectedTopic}
-          onClose={handleCloseTopic}
-          onToast={showToast}
-        />
+        <Suspense fallback={null}>
+          <TopicModal
+            topic={selectedTopic}
+            onClose={handleCloseTopic}
+            onToast={showToast}
+          />
+        </Suspense>
       )}
 
       <BackToTop />

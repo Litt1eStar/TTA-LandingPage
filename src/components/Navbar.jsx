@@ -96,6 +96,9 @@ export default function Navbar({ onOpenLogin, onNavigate }) {
             <img
               src="/assets/logo-sm.webp"
               alt="Thailand Teaching Academy Award 2027"
+              width="260"
+              height="117"
+              decoding="async"
               style={{ height: '54px', width: 'auto', display: 'block' }}
             />
           </a>
@@ -228,6 +231,9 @@ export default function Navbar({ onOpenLogin, onNavigate }) {
             <img
               src="/assets/logo-sm.webp"
               alt="TTA 2027"
+              width="260"
+              height="117"
+              decoding="async"
               style={{ height: '36px', width: 'auto', display: 'block' }}
             />
           </a>
@@ -348,7 +354,7 @@ export default function Navbar({ onOpenLogin, onNavigate }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <img src="/assets/logo-sm.webp" alt="TTA 2027" style={{ height: '44px', width: 'auto' }} />
+              <img src="/assets/logo-sm.webp" alt="TTA 2027" width="260" height="117" decoding="async" style={{ height: '44px', width: 'auto' }} />
               <button
                 onClick={() => setMobileMenuOpen(false)}
                 style={{

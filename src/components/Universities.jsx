@@ -22,8 +22,11 @@ export default function Universities() {
               <img
                 src={u.logo}
                 alt={`ตราสัญลักษณ์${u.name}`}
+                width="96"
+                height="96"
                 loading="lazy"
-                style={{ maxHeight: '96px', maxWidth: '100%', objectFit: 'contain' }}
+                decoding="async"
+                style={{ maxHeight: '96px', maxWidth: '100%', width: 'auto', height: 'auto', objectFit: 'contain' }}
               />
             </div>
             <div style={{ font: '700 16px var(--font-family-base)', color: 'var(--color-primary)', letterSpacing: '0.02em' }}>

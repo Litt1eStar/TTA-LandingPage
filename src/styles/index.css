@@ -125,7 +125,7 @@ input, textarea, select {
   font-family: var(--font-family-base);
 }
 
-/* Material Symbols icon style */
+/* Material Symbols icon style: fixed 1em box prevents layout shift before icon font finishes loading */
 .icon {
   font-family: 'Material Symbols Rounded';
   font-weight: 400;
@@ -138,6 +138,10 @@ input, textarea, select {
   font-feature-settings: 'liga';
   display: inline-block;
   vertical-align: middle;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  user-select: none;
 }
 
 /* Custom Scrollbar */

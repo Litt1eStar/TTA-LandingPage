@@ -81,7 +81,7 @@ export default function Hero({ onOpenLogin, onShowResults }) {
               display: 'flex',
               flexDirection: 'column',
               gap: '24px',
-              animation: 'ttaFadeUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards'
+              animation: 'ttaHeroSlideUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards'
             }}
           >
             {/* Main Title */}
@@ -210,12 +210,16 @@ export default function Hero({ onOpenLogin, onShowResults }) {
             <img
               src="/assets/logo.webp"
               alt="Thailand Teaching Academy Award 2027"
+              width="1100"
+              height="497"
+              fetchPriority="high"
+              decoding="async"
               style={{
                 position: 'relative',
                 zIndex: 2,
                 width: '100%',
                 maxWidth: '560px',
-                aspectRatio: '1400/632',
+                aspectRatio: '1100/497',
                 height: 'auto',
                 display: 'block',
                 filter: 'drop-shadow(0 24px 34px rgba(31, 90, 200, 0.16))',

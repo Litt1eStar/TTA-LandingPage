@@ -20,7 +20,7 @@ export default function Sponsors() {
       <ul className="sponsor-grid reveal">
         {sponsorsData.map((s) => (
           <li key={s.name} className="sponsor-card">
-            <img src={s.logo} alt={s.name} loading="lazy" />
+            <img src={s.logo} alt={s.name} width="200" height="64" loading="lazy" decoding="async" />
           </li>
         ))}
       </ul>
