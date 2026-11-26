@@ -20,7 +20,7 @@ const StatsTable = lazy(() => import('./components/StatsTable'));
 const NewsDownloads = lazy(() => import('./components/NewsDownloads'));
 const Sponsors = lazy(() => import('./components/Sponsors'));
 
-const PORTAL_URL = 'https://tta.portal.cmm.works/';
+const PORTAL_URL = 'https://tta2027.kmutt.ac.th/portal/';
 const SPLASH_SEEN_KEY = 'tta-splash-seen';
 
 // The intro splash plays once per browser session, and never for viewers who prefer less motion.
