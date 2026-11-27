@@ -12,6 +12,10 @@ import Footer from './components/Footer';
 import BackToTop from './components/BackToTop';
 import useReveal from './hooks/useReveal';
 import { showSections } from './data/sectionsData';
+import { scheduleSteps } from './data/scheduleData';
+
+// The last schedule step is the awards ceremony
+const awardsStep = scheduleSteps[scheduleSteps.length - 1];
 
 // Lazy-load the heavy detail modal and conditionally hidden sections so they don't bloat the initial JS bundle
 const TopicModal = lazy(() => import('./components/TopicModal'));
@@ -71,7 +75,7 @@ export default function App() {
   };
 
   const handleShowResults = () => {
-    showToast('รอประกาศกำหนดวันประกาศผลและมอบรางวัลอย่างเป็นทางการ');
+    showToast(`ประกาศผลและมอบรางวัล ${awardsStep.date}`);
   };
 
   const handleOpenNews = (newsItem) => {

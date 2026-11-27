@@ -23,8 +23,8 @@ describe('getCurrentStep', () => {
   );
 
   it('does not change step at midnight UTC, which is 07:00 in Bangkok', () => {
-    // 2026-12-14T23:30 UTC is already 15 ธ.ค. 06:30 in Bangkok: step 2 has started
-    expect(getCurrentStep(new Date('2026-12-14T23:30:00Z'))).toBe(2);
+    // 2026-12-29T23:30 UTC is already 30 ธ.ค. 06:30 in Bangkok: step 2 has started
+    expect(getCurrentStep(new Date('2026-12-29T23:30:00Z'))).toBe(2);
   });
 
   it('stays on the last step after the event', () => {
