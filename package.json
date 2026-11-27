@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "audit:mobile": "node scripts/mobile-audit.mjs"
+    "audit:mobile": "node scripts/mobile-audit.mjs",
+    "audit:responsive": "node scripts/mobile-audit.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

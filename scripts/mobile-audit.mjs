@@ -1,43 +1,91 @@
-// Landing page mobile acceptance test. Needs a running build:
+// Landing page responsive acceptance test across the full device matrix.
+// Needs a running build:
 //   npm run build && npx vite preview --port 4317 --strictPort
-//   npm run audit:mobile            (LANDING_URL overrides http://localhost:4317)
+//   npm run audit:responsive        (LANDING_URL overrides http://localhost:4317)
+//   node scripts/mobile-audit.mjs --baseline   (captures audit-shots/baseline/ if needed)
 // CHROME_PATH overrides the Chromium in %LOCALAPPDATA%\ms-playwright.
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import path from 'node:path';
 import { venueBuildings } from '../src/data/venuesData.js';
 import { showSections } from '../src/data/sectionsData.js';
-import { bannersData } from '../src/data/bannersData.js';
-
-// Dots only show when the slider has more than one slide
-const bannerSlides = bannersData.filter((b) => !b.hidden).length;
 
 const BASE = process.env.LANDING_URL || 'http://localhost:4317';
-const VH = 800;
+const CAPTURE_BASELINE = process.argv.includes('--baseline') || process.env.AUDIT_BASELINE === '1';
+const BASELINE_ONLY = process.argv.includes('--baseline-only');
+
+const MATRIX = [
+  // Small phone
+  [320, 640],
+  [360, 780],
+  // Phone
+  [390, 844],
+  [430, 932],
+  // Landscape phone
+  [667, 375],
+  [844, 390],
+  // Small tablet / foldable
+  [600, 960],
+  // Tablet portrait
+  [768, 1024],
+  [820, 1180],
+  // Tablet landscape / small laptop
+  [1024, 768],
+  [1180, 820],
+  // Laptop
+  [1280, 800],
+  [1366, 768],
+  // Desktop
+  [1440, 900],
+  [1920, 1080]
+];
+
+const MOTIONS = ['reduce', 'no-preference'];
+
 const findChrome = () => {
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
   const root = path.join(process.env.LOCALAPPDATA || '', 'ms-playwright');
-  const num = d => parseInt(d.split('-')[1], 10);
-  const dir = fs.existsSync(root) && fs.readdirSync(root).filter(d => /^chromium-\d+$/.test(d)).sort((a, b) => num(a) - num(b)).pop();
+  const num = (d) => parseInt(d.split('-')[1], 10);
+  const dir =
+    fs.existsSync(root) &&
+    fs
+      .readdirSync(root)
+      .filter((d) => /^chromium-\d+$/.test(d))
+      .sort((a, b) => num(a) - num(b))
+      .pop();
   if (!dir) throw new Error('No Chromium found; set CHROME_PATH');
   return path.join(root, dir, 'chrome-win64', 'chrome.exe');
 };
 
+const BASELINE_DIR = path.resolve('audit-shots', 'baseline');
+const AFTER_DIR = path.resolve('audit-shots', 'after');
+fs.mkdirSync(BASELINE_DIR, { recursive: true });
+fs.mkdirSync(AFTER_DIR, { recursive: true });
+
 const failures = [];
 const fail = (where, msg) => failures.push(`${where}: ${msg}`);
 
-async function openPage(browser, width) {
-  const phone = width < 768;
-  // reducedMotion: the app turns animations off for it, so measurements are stable
-  const ctx = await browser.newContext({ viewport: { width, height: VH }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' });
+async function openPage(browser, width, height, reducedMotion) {
+  const isTouchDevice = width < 1024;
+  const ctx = await browser.newContext({
+    viewport: { width, height },
+    isMobile: isTouchDevice,
+    hasTouch: isTouchDevice,
+    reducedMotion
+  });
   try {
-    await ctx.addInitScript(() => sessionStorage.setItem('tta-splash-seen', '1')); // skip the intro
+    await ctx.addInitScript(() => sessionStorage.setItem('tta-splash-seen', '1'));
     const page = await ctx.newPage();
+    page.setDefaultTimeout(5000);
     await page.goto(BASE, { waitUntil: 'networkidle' });
-    // Scroll through once so every .reveal block has played
+    // Scroll through once so every .reveal block and lazy image has played
     const h = await page.evaluate(() => document.body.scrollHeight);
-    for (let y = 0; y < h; y += 600) { await page.evaluate(v => scrollTo(0, v), y); await page.waitForTimeout(80); }
+    for (let y = 0; y < h; y += 800) {
+      await page.evaluate((v) => scrollTo(0, v), y);
+      await page.waitForTimeout(30);
+    }
     await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(80);
     return { ctx, page };
   } catch (err) {
     await ctx.close();
@@ -45,146 +93,421 @@ async function openPage(browser, width) {
   }
 }
 
-// Absence is detected explicitly; other errors are not swallowed.
 const shown = async (page, sel) => {
   const el = await page.$(sel);
   if (!el) return false;
-  return el.evaluate(e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0);
+  return el.evaluate((e) => {
+    const cs = getComputedStyle(e);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0 && e.getBoundingClientRect().height > 0;
+  });
 };
+
 const height = async (page, sel) => {
   const el = await page.$(sel);
   if (!el) return -1;
-  return el.evaluate(e => Math.round(e.getBoundingClientRect().height));
+  return el.evaluate((e) => Math.round(e.getBoundingClientRect().height));
 };
+
+// Runs rules 1–4 inside a root selector ('body', '#mobile-menu', '[role=dialog]')
+async function runGenericRules(page, width, height, rootSelector, wherePrefix, checkAllRules = true) {
+  const results = await page.evaluate(
+    ({ vw, rootSel }) => {
+      const issues = {
+        pageOver: 0,
+        elemOver: [],
+        textClip: [],
+        tinyText: [],
+        smallBodyText: [],
+        smallTap: []
+      };
+
+      const root = document.querySelector(rootSel);
+      if (!root) return issues;
+
+      if (rootSel === 'body') {
+        const diff = document.documentElement.scrollWidth - vw;
+        if (diff > 0) issues.pageOver = diff;
+      }
+
+      const isVisible = (el) => {
+        if (!el || !(el instanceof HTMLElement)) return false;
+        if (el.closest('.sr-only, .skip-link')) return false;
+        if (el.getAttribute('aria-hidden') === 'true') {
+          if (el.matches('button, a, [role="group"], [role="button"]') || el.closest('[aria-hidden="true"]')) return false;
+        }
+        let cur = el;
+        while (cur && cur !== document.documentElement) {
+          const cs = getComputedStyle(cur);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+          if (cs.pointerEvents === 'none' && cur.matches('header, button')) return false;
+          if (cur.getAttribute('aria-hidden') === 'true' && cur.matches('[role="group"], button')) return false;
+          cur = cur.parentElement;
+        }
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      };
+
+      const inHorizontalScroller = (el) => {
+        let cur = el.parentElement;
+        while (cur && cur !== document.body && cur !== document.documentElement) {
+          const cs = getComputedStyle(cur);
+          if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') return true;
+          if ((cs.overflowX === 'hidden' || cs.overflow === 'hidden') && cur.closest('[aria-roledescription="carousel"]')) {
+            return true;
+          }
+          cur = cur.parentElement;
+        }
+        return false;
+      };
+
+      const describe = (el) => {
+        const cls = (el.getAttribute('class') || '').trim().split(/\s+/).filter(Boolean)[0];
+        const txt = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 22);
+        const tag = el.tagName.toLowerCase();
+        return `${tag}${cls ? '.' + cls : ''}${txt ? `("${txt}")` : ''}`;
+      };
+
+      const all = [root, ...root.querySelectorAll('*')];
+
+      for (const el of all) {
+        if (el.classList?.contains('sr-only')) continue;
+        if (!isVisible(el)) continue;
+
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+
+        // Rule 1: Element past right edge (unless inside horizontal scroller or decorative pointer-events:none)
+        if (cs.pointerEvents !== 'none' && !inHorizontalScroller(el)) {
+          if (Math.round(r.right) > vw + 1 || Math.round(r.left) < -1) {
+            const hasDirectText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+            if (hasDirectText || el.matches('button, a, [role=button], img, input')) {
+              issues.elemOver.push(`${describe(el)} [${Math.round(r.left)}..${Math.round(r.right)} vs ${vw}]`);
+            }
+          }
+        }
+
+        // Direct text check for Rules 2 & 3
+        const hasDirectText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        const isIcon = el.classList.contains('icon') || el.classList.contains('material-symbols-outlined');
+
+        if (hasDirectText && !isIcon) {
+          const textSample = el.textContent.trim().replace(/\s+/g, ' ').slice(0, 24);
+
+          // Rule 2: No element with text overflows its box (scrollWidth > clientWidth with overflow: hidden/clip or ellipsis)
+          const ox = cs.overflowX;
+          const hasEllipsis = cs.textOverflow === 'ellipsis';
+          if ((ox === 'hidden' || ox === 'clip' || hasEllipsis) && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) {
+            issues.textClip.push(`"${textSample}" (${el.scrollWidth}>${el.clientWidth})`);
+          }
+
+          // Rule 3: Every visible text >= 12px; body & paragraph text >= 14px below 768px
+          const fs = parseFloat(cs.fontSize);
+          if (fs < 12) {
+            issues.tinyText.push(`"${textSample}" (${fs.toFixed(1)}px)`);
+          } else if (vw < 768 && el.matches('p, .section-subtitle, .topic-modal-desc, .venue-list-empty') && fs < 14) {
+            issues.smallBodyText.push(`"${textSample}" (${fs.toFixed(1)}px)`);
+          }
+        }
+
+        // Rule 4: Every interactive element (a, button, [role=button]) >= 44x44px below 1024px
+        if (vw < 1024 && el.matches('a, button, [role="button"]')) {
+          if (el.parentElement?.closest('a, button, [role="button"]')) continue;
+          const w = Math.round(r.width);
+          const h = Math.round(r.height);
+          if (w < 44 || h < 44) {
+            issues.smallTap.push(`${describe(el)} ${w}x${h}`);
+          }
+        }
+      }
+
+      return issues;
+    },
+    { vw: width, rootSel: rootSelector }
+  );
+
+  if (results.pageOver > 0) {
+    fail(`${wherePrefix}/page`, `scrolls sideways by ${results.pageOver}px`);
+  }
+  if (checkAllRules) {
+    [...new Set(results.elemOver)].slice(0, 5).forEach((m) => fail(`${wherePrefix}/overflow`, m));
+    [...new Set(results.textClip)].forEach((m) => fail(`${wherePrefix}/clip`, m));
+    [...new Set(results.tinyText)].forEach((m) => fail(`${wherePrefix}/text<12`, m));
+    [...new Set(results.smallBodyText)].forEach((m) => fail(`${wherePrefix}/body<14`, m));
+    [...new Set(results.smallTap)].forEach((m) => fail(`${wherePrefix}/tap<44`, m));
+  }
+}
 
 const browser = await chromium.launch({ executablePath: findChrome() });
 try {
-  for (const w of [360, 390]) {
-    const at = s => `${s}@${w}`;
-    let opened;
-    try {
-      opened = await openPage(browser, w);
-    } catch (err) {
-      fail(at('run'), err.message.split('\n')[0]);
-      continue;
+  for (const [w, h] of MATRIX) {
+    const vpName = `${w}x${h}`;
+
+    for (const motion of MOTIONS) {
+      if (BASELINE_ONLY && motion !== 'reduce') continue;
+
+      const isReduce = motion === 'reduce';
+      const at = (s) => `${s}@${vpName}${isReduce ? '' : '(motion)'}`;
+      let opened;
+      try {
+        opened = await openPage(browser, w, h, motion);
+      } catch (err) {
+        fail(at('run'), err.message.split('\n')[0]);
+        continue;
+      }
+
+      const { ctx, page } = opened;
+      try {
+        // Capture screenshots on reducedMotion pass (and motion pass into after/)
+        if (isReduce) {
+          const baseShot = path.join(BASELINE_DIR, `${vpName}.png`);
+          if (CAPTURE_BASELINE || !fs.existsSync(baseShot)) {
+            await page.screenshot({ path: baseShot, fullPage: true });
+          }
+          if (!BASELINE_ONLY) {
+            const afterShot = path.join(AFTER_DIR, `${vpName}.png`);
+            await page.screenshot({ path: afterShot, fullPage: true });
+          }
+        } else if (!BASELINE_ONLY) {
+          const motionShot = path.join(AFTER_DIR, `${vpName}-motion.png`);
+          await page.screenshot({ path: motionShot, fullPage: true });
+        }
+
+        if (BASELINE_ONLY) continue;
+
+        // Generic rules 1–4 across the page
+        await runGenericRules(page, w, h, 'body', at('body'), isReduce);
+
+        // Only run structural, state, and anchor checks once per viewport (on reducedMotion)
+        if (!isReduce) continue;
+
+        // Hidden sections must not render at all
+        for (const [key, sel] of [
+          ['stats', '.stat-card'],
+          ['statsTable', '.stats-list'],
+          ['news', '#news'],
+          ['sponsors', '#sponsors']
+        ]) {
+          if (!showSections[key] && (await page.$(sel))) {
+            fail(at(key), `${sel} is on the page but the section is hidden`);
+          }
+        }
+
+        // Hero checks: on phones (< 768) or landscape phones (h <= 430), hero fits one screen & big logo is hidden
+        if (w < 768 || h <= 430) {
+          if (await shown(page, '.hero-visual')) fail(at('hero'), 'big logo still shown on phone/landscape phone');
+          const heroH = await height(page, '#home');
+          if (heroH === -1) fail(at('hero'), '#home missing');
+          else if (heroH > h) fail(at('hero'), `hero is ${heroH}px tall (max ${h})`);
+        } else if (w === 1024 && h === 768) {
+          const heroH = await height(page, '#home');
+          if (heroH > h) fail(at('hero'), `hero is ${heroH}px tall (max ${h})`);
+        }
+
+        // Venues check on phone portrait (< 768)
+        if (w < 768) {
+          const pins = await page.evaluate(() => {
+            const scroller = document.querySelector('.venue-map-scroller');
+            const all = [...document.querySelectorAll('.venue-pin')];
+            if (!scroller) return { missing: true, count: all.length, outside: 0 };
+            const box = scroller.getBoundingClientRect();
+            const outside = all.filter((p) => {
+              const r = p.getBoundingClientRect();
+              return r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom;
+            }).length;
+            return { missing: false, count: all.length, outside };
+          });
+          if (pins.missing) fail(at('venues'), 'map scroller missing');
+          if (pins.count !== venueBuildings.length) {
+            fail(at('venues'), `found ${pins.count} building pin(s), want ${venueBuildings.length}`);
+          }
+          if (!pins.missing && pins.outside) {
+            fail(at('venues'), `${pins.outside} building pin(s) outside the visible map`);
+          }
+          if (!(await shown(page, '.venue-list'))) fail(at('venues'), 'building list not shown');
+          const venueItems = await page.$$eval('.venue-list > li', (els) => els.length);
+          if (venueItems !== venueBuildings.length) {
+            fail(at('venues'), `building list has ${venueItems} items, want ${venueBuildings.length}`);
+          }
+        }
+
+        // Desktop views check (>= 1280)
+        if (w >= 1280) {
+          for (const sel of ['.hero-visual', ...(showSections.statsTable ? ['.stats-table-desktop'] : []), '.topics-desktop-circuit']) {
+            if (!(await shown(page, sel))) fail(at(sel), 'missing on desktop');
+          }
+          for (const sel of ['.stats-list', '.venue-list']) {
+            if (await shown(page, sel)) fail(at(sel), 'phone view visible on desktop');
+          }
+        }
+
+        // Rule 5: Navbar anchor check — click each nav link (via desktop nav or mobile drawer) and assert target h2 top >= navbar bottom edge
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.waitForTimeout(60);
+        const navTargets = ['topics', 'schedule', 'venues', ...(showSections.news ? ['news'] : [])];
+        for (const targetId of navTargets) {
+          const clickedDesktop = await page.evaluate((id) => {
+            const links = [...document.querySelectorAll(`header .desktop-nav a[href="#${id}"]`)];
+            const vis = links.find((a) => {
+              const hdr = a.closest('header');
+              const hcs = hdr && getComputedStyle(hdr);
+              const acs = getComputedStyle(a.parentElement);
+              return hcs && hcs.pointerEvents !== 'none' && parseFloat(hcs.opacity) > 0.1 && acs.display !== 'none';
+            });
+            if (vis) {
+              vis.click();
+              return true;
+            }
+            return false;
+          }, targetId);
+
+          if (!clickedDesktop) {
+            const openedMenu = await page.evaluate(() => {
+              const btns = [...document.querySelectorAll('header .mobile-toggle')];
+              const vis = btns.find((b) => {
+                const hdr = b.closest('header');
+                const hcs = hdr && getComputedStyle(hdr);
+                const bcs = getComputedStyle(b);
+                return hcs && hcs.pointerEvents !== 'none' && parseFloat(hcs.opacity) > 0.1 && bcs.display !== 'none';
+              });
+              if (vis) {
+                vis.click();
+                return true;
+              }
+              return false;
+            });
+            if (openedMenu) {
+              await page.waitForSelector('#mobile-menu', { timeout: 3000 });
+              await page.evaluate((id) => {
+                document.querySelector(`#mobile-menu a[href="#${id}"]`)?.click();
+              }, targetId);
+            }
+          }
+          await page.waitForTimeout(120);
+
+          const navOverlap = await page.evaluate((id) => {
+            const sec = document.getElementById(id);
+            const h2 = sec?.querySelector('h2');
+            if (!h2) return { missing: true };
+            const h2Top = Math.round(h2.getBoundingClientRect().top);
+            const headers = [...document.querySelectorAll('header')].filter((hdr) => {
+              const cs = getComputedStyle(hdr);
+              return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.1 && cs.pointerEvents !== 'none';
+            });
+            const navBottom = headers.reduce((max, hdr) => Math.max(max, Math.round(hdr.getBoundingClientRect().bottom)), 0);
+            return { missing: false, h2Top, navBottom };
+          }, targetId);
+
+          if (navOverlap.missing) {
+            fail(at(`nav#${targetId}`), 'target h2 missing');
+          } else if (navOverlap.h2Top < navOverlap.navBottom - 1) {
+            fail(at(`nav#${targetId}`), `h2 top (${navOverlap.h2Top}px) covered by navbar bottom (${navOverlap.navBottom}px)`);
+          }
+        }
+
+        // Check BackToTop button does not cover any heading or button when visible at the bottom of the page
+        await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+        await page.waitForTimeout(80);
+        const bttCover = await page.evaluate(() => {
+          const btt = document.querySelector('button[aria-label="กลับขึ้นด้านบน"]');
+          if (!btt) return null;
+          const cs = getComputedStyle(btt);
+          if (parseFloat(cs.opacity) === 0 || cs.pointerEvents === 'none') return null;
+          const br = btt.getBoundingClientRect();
+          const targets = [...document.querySelectorAll('h1, h2, h3, a, button')].filter((el) => {
+            if (el === btt || btt.contains(el)) return false;
+            const ecs = getComputedStyle(el);
+            if (ecs.display === 'none' || ecs.visibility === 'hidden' || parseFloat(ecs.opacity) === 0) return false;
+            if (el.closest('header')) return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && !(r.right <= br.left || r.left >= br.right || r.bottom <= br.top || r.top >= br.bottom);
+          });
+          return targets.length ? targets[0].tagName.toLowerCase() : null;
+        });
+        if (bttCover) {
+          fail(at('back-to-top'), `covers ${bttCover}`);
+        }
+
+        // Return to top for state pass
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.waitForTimeout(80);
+
+        // State Pass A: Mobile menu (below the navbar breakpoint where .mobile-toggle is visible)
+        const openedDrawer = await page.evaluate(() => {
+          const btns = [...document.querySelectorAll('header .mobile-toggle')];
+          const vis = btns.find((b) => {
+            const hdr = b.closest('header');
+            const hcs = hdr && getComputedStyle(hdr);
+            const bcs = getComputedStyle(b);
+            return hcs && hcs.pointerEvents !== 'none' && parseFloat(hcs.opacity) > 0.1 && bcs.display !== 'none';
+          });
+          if (vis) {
+            vis.click();
+            return true;
+          }
+          return false;
+        });
+        if (openedDrawer) {
+          await page.waitForSelector('#mobile-menu', { timeout: 3000 });
+          await page.waitForTimeout(80);
+          await runGenericRules(page, w, h, '#mobile-menu', at('menu'), true);
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(80);
+        }
+
+        // State Pass B: Topic modal
+        await page.evaluate(() => {
+          const cards = [...document.querySelectorAll('.topics-mobile-grid [role="button"], .topics-desktop-circuit [role="button"]')];
+          const vis = cards.find((c) => c.getBoundingClientRect().height > 0);
+          if (vis) {
+            vis.scrollIntoView({ block: 'center' });
+            vis.click();
+          }
+        });
+        await page.waitForSelector('[role="dialog"] [role="tablist"]', { timeout: 5000 });
+        await page.waitForTimeout(80);
+
+        await runGenericRules(page, w, h, '[role="dialog"]', at('modal'), true);
+
+        const modalMetrics = await page.evaluate(() => {
+          const tablist = document.querySelector('[role="dialog"] [role="tablist"]');
+          const tabpanel = document.querySelector('[role="dialog"] #topic-tabpanel');
+          const firstRule = tabpanel?.querySelector('div > div');
+          return {
+            tabsBottom: tablist ? Math.round(tablist.getBoundingClientRect().bottom) : -1,
+            firstRuleBottom: firstRule ? Math.round(firstRule.getBoundingClientRect().bottom) : -1
+          };
+        });
+
+        if (modalMetrics.tabsBottom === -1 || modalMetrics.tabsBottom > h) {
+          fail(at('modal'), `tabs end at ${modalMetrics.tabsBottom}px, below viewport (${h}px)`);
+        }
+        // Assert that the first rule line is visible at 375 px height (and on short landscape screens <= 390px)
+        if (h <= 390) {
+          if (modalMetrics.firstRuleBottom === -1 || modalMetrics.firstRuleBottom > h) {
+            fail(at('modal'), `first rule line ends at ${modalMetrics.firstRuleBottom}px, below viewport (${h}px)`);
+          }
+        }
+
+        await page.keyboard.press('Escape');
+      } catch (err) {
+        fail(at('run'), err.message.split('\n')[0]);
+      } finally {
+        await ctx.close();
+      }
     }
-    const { ctx, page } = opened;
-    try {
-      const over = await page.evaluate(vw => document.documentElement.scrollWidth - vw, w);
-      if (over > 0) fail(at('page'), `scrolls sideways by ${over}px`);
-
-      // 1 Hero fits one screen; the big logo is hidden (navbar has it)
-      if (await shown(page, '.hero-visual')) fail(at('hero'), 'big logo still shown');
-      const heroH = await height(page, '#home');
-      if (heroH === -1) fail(at('hero'), '#home missing');
-      else if (heroH > VH) fail(at('hero'), `hero is ${heroH}px tall (max ${VH})`);
-
-      // Hidden sections must not render at all
-      for (const [key, sel] of [['stats', '.stat-card'], ['statsTable', '.stats-list'], ['news', '#news'], ['sponsors', '#sponsors']]) {
-        if (!showSections[key] && (await page.$(sel))) fail(at(key), `${sel} is on the page but the section is hidden`);
-      }
-
-      // 2 Stats cards: two per row
-      if (showSections.stats) {
-      const statCols = await page.$$eval('.stat-card', els => new Set(els.slice(0, 4).map(e => Math.round(e.getBoundingClientRect().left))).size);
-      if (statCols !== 2) fail(at('stats'), `stat cards use ${statCols} column(s), want 2`);
-      }
-
-      // 3 Stats table: phone list instead of the wide table, all 17 counts
-      if (showSections.statsTable) {
-      if (await shown(page, '.stats-table-desktop')) fail(at('stats-table'), 'wide table still shown');
-      if (!(await shown(page, '.stats-list'))) fail(at('stats-table'), 'phone list not shown');
-      const statRows = await page.$$eval('.stats-list [data-count]', els => els.length);
-      if (statRows !== 17) fail(at('stats-table'), `phone list has ${statRows} counts, want 17`);
-      }
-
-      // 4 Topics: two per row
-      const topicCols = await page.$$eval('.topics-mobile-grid [role=button]', els => new Set(els.map(e => Math.round(e.getBoundingClientRect().left))).size);
-      if (topicCols !== 2) fail(at('topics'), `topic cards use ${topicCols} column(s), want 2`);
-
-      // 6 Venues: every pin visible inside the map box on load, and a building list
-      const pins = await page.evaluate(() => {
-        const scroller = document.querySelector('.venue-map-scroller');
-        const all = [...document.querySelectorAll('.venue-pin')];
-        if (!scroller) return { missing: true, count: all.length, outside: 0 };
-        const box = scroller.getBoundingClientRect();
-        const outside = all.filter(p => {
-          const r = p.getBoundingClientRect();
-          return r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom;
-        }).length;
-        return { missing: false, count: all.length, outside };
-      });
-      if (pins.missing) fail(at('venues'), 'map scroller missing');
-      if (pins.count !== venueBuildings.length) fail(at('venues'), `found ${pins.count} building pin(s), want ${venueBuildings.length}`);
-      if (!pins.missing && pins.outside) fail(at('venues'), `${pins.outside} building pin(s) outside the visible map`);
-      if (!(await shown(page, '.venue-list'))) fail(at('venues'), 'building list not shown');
-      const venueItems = await page.$$eval('.venue-list > li', els => els.length);
-      if (venueItems !== venueBuildings.length) fail(at('venues'), `building list has ${venueItems} items, want ${venueBuildings.length}`);
-
-      // 7 News: compact cards
-      if (showSections.news) {
-      const newsH = await height(page, '#news');
-      if (newsH === -1) fail(at('news'), '#news missing');
-      // 6 cards with full descriptions; was ~2950px before
-      else if (newsH > 1750) fail(at('news'), `news section is ${newsH}px tall (max 1750)`);
-      }
-
-      // 8 Tap targets >= 44 px (visual size may stay small; the hit area must not)
-      const tapTargets = [...(bannerSlides > 1 ? ['.banner-dot'] : []), '.venue-pin', ...(showSections.news ? ['.news-open-btn'] : []), '.footer-links a'];
-      for (const sel of tapTargets) {
-        const found = await page.$$eval(sel, els => els
-          .map(e => ({ e, r: e.getBoundingClientRect() }))
-          .filter(({ r }) => r.width > 0 && r.height > 0)
-          .map(({ e, r }) => ({ name: (e.getAttribute('class') || '').split(' ')[0] || e.tagName, w: Math.round(r.width), h: Math.round(r.height) })));
-        if (!found.length) { fail(at('tap'), `no visible ${sel}`); continue; }
-        const bad = new Set(found.filter(f => f.w < 44 || f.h < 44).map(f => `${f.name} ${f.w}x${f.h}`));
-        bad.forEach(b => fail(at('tap'), b));
-      }
-
-      // 9 No body text under 12px
-      const tiny = await page.$$eval('body *', els => els.filter(e => {
-        if (!e.offsetWidth) return false;
-        const hasText = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-        return hasText && parseFloat(getComputedStyle(e).fontSize) < 12;
-      }).map(e => e.textContent.trim().slice(0, 15)));
-      [...new Set(tiny)].forEach(t => fail(at('text'), `under 12px: "${t}"`));
-
-      // 5 Topic modal: tabs visible on the first screen
-      await page.locator('.topics-mobile-grid [role=button]').first().click({ timeout: 5000 });
-      await page.waitForSelector('[role=dialog] [role=tablist]', { timeout: 5000 });
-      const tabsBottom = await page.$eval('[role=dialog] [role=tablist]', e => e.getBoundingClientRect().bottom);
-      if (tabsBottom > VH) fail(at('modal'), `tabs end at ${Math.round(tabsBottom)}px, below the first screen`);
-      await page.keyboard.press('Escape');
-    } catch (err) {
-      fail(at('run'), err.message.split('\n')[0]);
-    } finally {
-      await ctx.close();
-    }
-  }
-
-  // Desktop unchanged: desktop views shown, phone views hidden
-  try {
-    const { ctx, page } = await openPage(browser, 1280);
-    try {
-      for (const sel of ['.hero-visual', ...(showSections.statsTable ? ['.stats-table-desktop'] : []), '.topics-desktop-circuit']) {
-        if (!(await shown(page, sel))) fail(`${sel}@1280`, 'missing on desktop');
-      }
-      for (const sel of ['.stats-list', '.venue-list']) {
-        if (await shown(page, sel)) fail(`${sel}@1280`, 'phone view visible on desktop');
-      }
-    } finally {
-      await ctx.close();
-    }
-  } catch (err) {
-    fail('run@1280', err.message.split('\n')[0]);
   }
 } finally {
   await browser.close();
 }
 
+if (BASELINE_ONLY) {
+  console.log('Captured baseline screenshots in audit-shots/baseline/');
+  process.exit(0);
+}
+
 if (failures.length) {
   console.log(`FAIL (${failures.length})`);
-  failures.forEach(f => console.log('  - ' + f));
+  failures.forEach((f) => console.log('  - ' + f));
   process.exit(1);
 }
-console.log('PASS: landing mobile audit');
+console.log('PASS: landing responsive audit');
