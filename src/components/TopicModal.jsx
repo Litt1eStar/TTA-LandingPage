@@ -98,6 +98,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
   return (
     <div
       onClick={onClose}
+      className="topic-modal-overlay"
       style={{
         position: 'fixed',
         inset: 0,
@@ -117,6 +118,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
         role="dialog"
         aria-modal="true"
         aria-label={topic.name}
+        className="topic-modal"
         style={{
           position: 'relative',
           width: '100%',
@@ -167,8 +169,8 @@ export default function TopicModal({ topic, onClose, onToast }) {
               top: '18px',
               right: '18px',
               zIndex: 10,
-              width: '42px',
-              height: '42px',
+              width: '44px',
+              height: '44px',
               borderRadius: '50%',
               backgroundColor: 'rgba(255, 255, 255, 0.22)',
               color: '#ffffff',
@@ -327,6 +329,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
           {/* Navigation Tabs */}
           <div
             role="tablist"
+            className="topic-modal-tabs"
             style={{
               position: 'relative',
               display: 'flex',

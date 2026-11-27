@@ -302,8 +302,8 @@ export default function Navbar({ onOpenLogin, onNavigate }) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: '42px',
-                height: '42px',
+                width: '44px',
+                height: '44px',
                 borderRadius: '50%',
                 background: '#F6F8FC',
                 color: 'var(--color-ink-900)'
@@ -358,8 +358,8 @@ export default function Navbar({ onOpenLogin, onNavigate }) {
               <button
                 onClick={() => setMobileMenuOpen(false)}
                 style={{
-                  width: '36px',
-                  height: '36px',
+                  width: '44px',
+                  height: '44px',
                   borderRadius: '50%',
                   background: '#F2F4F8',
                   display: 'grid',

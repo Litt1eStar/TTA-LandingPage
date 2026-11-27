@@ -4,11 +4,9 @@ export default function Hero({ onOpenLogin, onShowResults }) {
   return (
     <section
       id="home"
+      className="hero"
       style={{
         position: 'relative',
-        minHeight: '760px',
-        paddingTop: '100px',
-        paddingBottom: '60px',
         display: 'flex',
         alignItems: 'center',
         background: 'linear-gradient(135deg, #FFF3E6 0%, #FFFFFF 42%, #E6F1FF 100%)',
@@ -67,14 +65,7 @@ export default function Hero({ onOpenLogin, onShowResults }) {
       />
 
       <div className="tta-container" style={{ position: 'relative', width: '100%', zIndex: 2 }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '48px',
-            alignItems: 'center'
-          }}
-        >
+        <div className="hero-grid">
           {/* Left Column: Headlines and CTAs */}
           <div
             style={{
@@ -86,9 +77,9 @@ export default function Hero({ onOpenLogin, onShowResults }) {
           >
             {/* Main Title */}
             <h1
+              className="hero-title"
               style={{
                 margin: 0,
-                fontSize: 'clamp(2.5rem, 5.2vw, 3.85rem)',
                 lineHeight: 1.1,
                 fontWeight: 700,
                 letterSpacing: '-0.02em',
@@ -121,8 +112,9 @@ export default function Hero({ onOpenLogin, onShowResults }) {
               }}
             >
               การแข่งขันทักษะทางวิชาการระดับประเทศ
-              <br />
-              ของเครือข่ายครุศาสตร์อุตสาหกรรม ครั้งที่ 13
+              {/* The forced break only helps when the first line fits; on narrow phones the text flows */}
+              <br className="hero-br" />
+              ของเครือข่าย<span className="nowrap">ครุศาสตร์อุตสาหกรรม</span> <span className="nowrap">ครั้งที่ 13</span>
             </p>
 
             {/* Action Buttons */}

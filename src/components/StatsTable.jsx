@@ -121,7 +121,7 @@ function StatsBand({ groups, index = 0 }) {
 export default function StatsTable() {
   return (
     <section style={{ position: 'relative', padding: '10px 24px 110px', backgroundColor: '#ffffff' }}>
-      <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
+      <div className="wide" style={{ maxWidth: '1100px', margin: '0 auto' }}>
         <div
           style={{
             display: 'flex',

@@ -177,6 +177,28 @@ input, textarea, select {
   }
 }
 
+/* Hero (desktop values; smaller screens are adjusted at the end of this file) */
+.hero {
+  min-height: 760px;
+  padding-top: 100px;
+  padding-bottom: 60px;
+}
+
+.hero-grid {
+  display: grid;
+  /* min(…, 100%): a 320px phone has less than 320px inside the container */
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 48px;
+  align-items: center;
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 5.2vw, 3.85rem);
+}
+
+/* Keep a Thai phrase on one line (Thai has no spaces, so the browser may break inside a word) */
+.nowrap { white-space: nowrap; }
+
 /* Section Heading Standard */
 .section-header {
   display: flex;
@@ -268,11 +290,15 @@ input, textarea, select {
   }
 }
 
-/* Banner slider: phones swipe and use the dots, so the arrows would only crowd it */
+/* Banner slider: phones swipe and use the dots, so the arrows would only crowd it.
+   At 16:5 a phone banner is only ~100px tall, so phones show the centre 16:9 of it instead
+   (banners keep their logo and text in that middle part; see bannersData.js). */
 @media (max-width: 767px) {
   .banner-arrow {
     display: none !important;
   }
+  .banner-frame { aspect-ratio: 16 / 9 !important; }
+  .banner-img { object-fit: cover !important; }
 }
 
 /* Participating universities */
@@ -305,13 +331,20 @@ input, textarea, select {
   box-shadow: 0 22px 40px -24px rgba(14, 26, 51, 0.5);
 }
 
-@media (max-width: 991px) {
+/* Tablets: 4 + 4 + 2 with the last two centred (3 columns left one card alone on the last row) */
+@media (min-width: 768px) and (max-width: 991px) {
   .university-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .university-card {
+    grid-column: span 2;
+  }
+  .university-card:nth-child(4n + 1):nth-last-child(2) {
+    grid-column: 3 / span 2;
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .university-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
@@ -387,7 +420,6 @@ input, textarea, select {
   .only-desktop { display: none; }
   .only-phone { display: inline; }
 
-  .venue-pin { min-height: 44px; padding: 8px 12px 8px 9px !important; font-size: 14px !important; }
 
   .venue-list {
     display: grid;
@@ -423,7 +455,7 @@ input, textarea, select {
   .news-open-btn { min-height: 44px; padding: 10px 16px !important; font-size: 14px !important; }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .footer-links { flex-wrap: wrap; gap: 0 !important; }
   .footer-links a {
     display: inline-flex;
@@ -437,3 +469,99 @@ input, textarea, select {
 /* Banner dots: the button is a 44px tap area; draw the focus ring around the visible dot */
 .banner-dot:focus-visible { outline: none; }
 .banner-dot:focus-visible > span { outline: 3px solid #ffffff; outline-offset: 3px; }
+
+/* ================================================================
+   Responsive polish for all devices (plan 2026-11-27)
+   ================================================================ */
+
+/* Topic cards (below 1024px the circuit map becomes a grid): 2 per row on phones, 3 on tablets 600–1023px (9 cards, no orphan) */
+.topics-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+/* Phones: 9 cards in 2 columns leave one; centre it instead of leaving it on the left */
+@media (max-width: 599px) {
+  .topics-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 7px);
+  }
+}
+@media (min-width: 600px) and (max-width: 1023px) {
+  .topics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Narrow phones: let the hero subtitle flow instead of forcing a break that strands a word */
+@media (max-width: 479px) {
+  .hero-br { display: none; }
+}
+
+/* Touch screens below laptop size: 44px tap targets */
+@media (max-width: 1023px) {
+  .venue-pin { min-height: 44px; padding: 8px 12px 8px 9px !important; font-size: 14px !important; }
+  .topic-modal-groups button { min-height: 44px; }
+}
+
+/* Phones: shorter hero so the title and both buttons fit the first screen */
+@media (max-width: 767px) {
+  .hero {
+    min-height: 0;
+    padding-top: 92px;
+    padding-bottom: 48px;
+  }
+}
+
+/* Tablets: the two hero buttons share the text column at equal width */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hero { min-height: 640px; }
+  .hero-ctas > * { flex: 1 1 100%; justify-content: center; }
+}
+
+/* Landscape phones: a compact hero, buttons side by side, and the logo hidden (the navbar shows it) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero {
+    min-height: 0;
+    padding-top: 84px;
+    padding-bottom: 28px;
+  }
+  .hero-visual { display: none !important; }
+  .hero-title { font-size: 2rem; }
+  .hero-grid > div:first-child { gap: 14px !important; }
+  .hero-ctas { margin-top: 0 !important; }
+  .hero-ctas > * { flex: 1 1 0; justify-content: center; }
+}
+
+/* Topic modal on landscape phones: details on the left (its own scroll, tabs pinned to its bottom),
+   rules on the right, so the rules start on the first screen */
+@media (max-height: 500px) and (orientation: landscape) {
+  .topic-modal-overlay { padding: 8px !important; }
+  .topic-modal {
+    flex-direction: row !important;
+    max-height: calc(100dvh - 16px) !important;
+    border-radius: 20px !important;
+  }
+  .topic-modal .topic-modal-head {
+    width: 44%;
+    flex: none;
+    overflow-y: auto !important;
+    padding: 18px 18px 0 !important;
+  }
+  .topic-modal .topic-modal-head h2 { font-size: 24px !important; }
+  .topic-modal-tabs {
+    position: sticky !important;
+    bottom: 0;
+    flex-wrap: wrap;
+    background: inherit;
+  }
+  .topic-modal #topic-tabpanel {
+    min-height: 0 !important;
+    padding: 18px 20px !important;
+  }
+}
+
+/* Large screens: a wider page so sections don't sit in a narrow column */
+@media (min-width: 1440px) {
+  .tta-container { max-width: 1320px; }
+  /* Section bodies capped at 1100px inline (timeline, topic map, venue map, stats table) and the card grids */
+  .wide { max-width: 1240px !important; }
+  .university-grid,
+  .sponsor-grid { max-width: 1240px; }
+  .banner-frame { max-width: 1320px !important; }
+}

@@ -38,7 +38,7 @@ export default function Venues() {
         {venuesIsSample && <SampleBadge />}
       </div>
 
-      <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
+      <div className="wide" style={{ maxWidth: '1100px', margin: '0 auto' }}>
         {/* Campus map with building markers */}
         <div
           ref={scrollerRef}

@@ -77,7 +77,7 @@ export default function Schedule() {
 
       {/* Desktop Wave Track Layout (>= 992px) */}
       <div className="schedule-desktop-view">
-        <div style={{ position: 'relative', maxWidth: '1100px', height: '520px', margin: '0 auto' }}>
+        <div className="wide" style={{ position: 'relative', maxWidth: '1100px', height: '520px', margin: '0 auto' }}>
           {/* SVG Sine Wave Track */}
           <svg
             viewBox="0 0 600 520"

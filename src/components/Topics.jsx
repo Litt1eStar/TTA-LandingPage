@@ -26,10 +26,10 @@ export default function Topics({ onSelectTopic }) {
         <p className="section-subtitle">คลิกที่การ์ดเพื่อดูรายละเอียด กติกา เกณฑ์ และกำหนดการแต่ละรายการ</p>
       </div>
 
-      {/* Desktop Circuit Map Layout (screen width >= 992px) */}
+      {/* Desktop Circuit Map Layout (screen width >= 1024px) */}
       <div className="topics-desktop-circuit">
         <div
-          className="reveal"
+          className="reveal wide"
           style={{
             position: 'relative',
             maxWidth: '1100px',
@@ -165,7 +165,7 @@ export default function Topics({ onSelectTopic }) {
                         placeItems: 'center',
                         background: frameBg,
                         color: '#ffffff',
-                        font: '600 6.6cqw var(--font-family-base)',
+                        font: '600 max(13px, 6.6cqw) var(--font-family-base)',
                         transition: 'filter 0.2s ease'
                       }}
                     >
@@ -194,16 +194,15 @@ export default function Topics({ onSelectTopic }) {
         </div>
       </div>
 
-      {/* Mobile/Tablet Grid View (screen width < 992px) */}
+      {/* Mobile/Tablet Grid View (screen width < 1024px) */}
       <div className="topics-mobile-grid">
         <div
-          className="reveal"
+          className="reveal topics-grid"
           style={{
             maxWidth: '900px',
             margin: '0 auto',
             display: 'grid',
-            // 140px keeps two cards per row from ~342px wide phones (8 cards in 4 rows)
-            gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+            // Columns are set in index.css (.topics-grid): two per row on phones, three on tablets
             gap: '32px 14px',
             paddingTop: '20px'
           }}
@@ -333,7 +332,7 @@ export default function Topics({ onSelectTopic }) {
           transform: translateY(-6px);
         }
 
-        @media (min-width: 992px) {
+        @media (min-width: 1024px) {
           .topics-desktop-circuit {
             display: block;
           }
@@ -342,7 +341,7 @@ export default function Topics({ onSelectTopic }) {
           }
         }
 
-        @media (max-width: 991px) {
+        @media (max-width: 1023px) {
           .topics-desktop-circuit {
             display: none;
           }

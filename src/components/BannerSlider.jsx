@@ -108,6 +108,7 @@ export default function BannerSlider() {
       style={{ padding: '24px 24px 0', backgroundColor: '#ffffff' }}
     >
       <div
+        className="banner-frame"
         style={{
           position: 'relative',
           // An explicit width stops minHeight from widening the box through the aspect ratio
@@ -160,6 +161,7 @@ export default function BannerSlider() {
                   fetchPriority={i === 0 ? 'high' : 'auto'}
                   loading={i === 0 ? 'eager' : 'lazy'}
                   decoding="async"
+                  className="banner-img"
                   style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }}
                 />
               ) : (

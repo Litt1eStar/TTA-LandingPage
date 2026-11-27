@@ -40,6 +40,10 @@ const MATRIX = [
   [1920, 1080]
 ];
 
+// ONLY=320x640,1024x768 runs a subset of the matrix
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
+if (ONLY.length) MATRIX.splice(0, MATRIX.length, ...MATRIX.filter(([w, h]) => ONLY.includes(`${w}x${h}`)));
+
 const MOTIONS = ['reduce', 'no-preference'];
 
 const findChrome = () => {
@@ -76,7 +80,7 @@ async function openPage(browser, width, height, reducedMotion) {
   try {
     await ctx.addInitScript(() => sessionStorage.setItem('tta-splash-seen', '1'));
     const page = await ctx.newPage();
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(20000); // full-page screenshots of the long page can take several seconds
     await page.goto(BASE, { waitUntil: 'networkidle' });
     // Scroll through once so every .reveal block and lazy image has played
     const h = await page.evaluate(() => document.body.scrollHeight);
@@ -340,6 +344,48 @@ try {
           }
         }
 
+        // Topics section check:
+        // - < 600px: mobile grid with 2 columns
+        // - 600..1023px: tablet grid with 3 columns (3x3 = 9 cards, no orphan)
+        // - >= 1024px: desktop circuit map, and every "ดูเพิ่มเติม" CTA >= 13px
+        if (w < 1024) {
+          if (!(await shown(page, '.topics-mobile-grid'))) {
+            fail(at('topics'), '.topics-mobile-grid not shown below 1024px');
+          } else {
+            const topicGrid = await page.evaluate(() => {
+              const grid = document.querySelector('.topics-grid');
+              if (!grid) return null;
+              const cards = [...grid.children].filter((el) => el.getBoundingClientRect().height > 0);
+              const tops = [...new Set(cards.map((el) => Math.round(el.getBoundingClientRect().top)))];
+              const firstRowCount = cards.filter((el) => Math.abs(Math.round(el.getBoundingClientRect().top) - tops[0]) <= 2).length;
+              const lastRowCount = cards.filter((el) => Math.abs(Math.round(el.getBoundingClientRect().top) - tops[tops.length - 1]) <= 2).length;
+              return { total: cards.length, cols: firstRowCount, rows: tops.length, lastRowCount };
+            });
+            const expectedCols = w >= 600 ? 3 : 2;
+            if (!topicGrid) {
+              fail(at('topics'), '.topics-grid missing');
+            } else if (topicGrid.cols !== expectedCols) {
+              fail(at('topics'), `topics grid has ${topicGrid.cols} columns, want ${expectedCols}`);
+            } else if (w >= 600 && topicGrid.lastRowCount === 1) {
+              fail(at('topics'), `topics grid leaves 1 orphan card on the last row`);
+            }
+          }
+        } else {
+          if (!(await shown(page, '.topics-desktop-circuit'))) {
+            fail(at('topics'), '.topics-desktop-circuit not shown at >= 1024px');
+          }
+          const minTopicCtaFs = await page.evaluate(() => {
+            const ctas = [...document.querySelectorAll('.topics-desktop-circuit [role="button"] div')].filter(
+              (el) => el.childNodes.length === 1 && el.textContent.trim() === 'ดูเพิ่มเติม'
+            );
+            if (!ctas.length) return 0;
+            return Math.min(...ctas.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+          });
+          if (minTopicCtaFs < 13) {
+            fail(at('topics'), `"ดูเพิ่มเติม" font-size is ${minTopicCtaFs.toFixed(1)}px, want >= 13px`);
+          }
+        }
+
         // Rule 5: Navbar anchor check — click each nav link (via desktop nav or mobile drawer) and assert target h2 top >= navbar bottom edge
         await page.evaluate(() => scrollTo(0, 0));
         await page.waitForTimeout(60);
@@ -474,7 +520,8 @@ try {
           const firstRule = tabpanel?.querySelector('div > div');
           return {
             tabsBottom: tablist ? Math.round(tablist.getBoundingClientRect().bottom) : -1,
-            firstRuleBottom: firstRule ? Math.round(firstRule.getBoundingClientRect().bottom) : -1
+            // The rules list's first entry: its top line must be on screen (the list itself is long)
+            firstRuleTop: firstRule ? Math.round(firstRule.getBoundingClientRect().top) : -1
           };
         });
 
@@ -483,8 +530,8 @@ try {
         }
         // Assert that the first rule line is visible at 375 px height (and on short landscape screens <= 390px)
         if (h <= 390) {
-          if (modalMetrics.firstRuleBottom === -1 || modalMetrics.firstRuleBottom > h) {
-            fail(at('modal'), `first rule line ends at ${modalMetrics.firstRuleBottom}px, below viewport (${h}px)`);
+          if (modalMetrics.firstRuleTop === -1 || modalMetrics.firstRuleTop + 24 > h) {
+            fail(at('modal'), `first rule line starts at ${modalMetrics.firstRuleTop}px, not on screen (${h}px)`);
           }
         }
 
