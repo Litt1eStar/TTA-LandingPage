@@ -88,7 +88,10 @@ export default function TopicModal({ topic, onClose, onToast }) {
   const tabReady = topicDetailsReady && Boolean([details.rules, true, details.scoring, details.agenda][activeTab]);
 
   // A date the organisers have not announced reads Coming soon in the modal, like the empty tabs
-  const dateText = topic.date === 'รอประกาศ' ? 'Coming soon' : topic.date;
+  // A group may carry its own date, entry type and team size (ศิลปวัฒนธรรม: เดี่ยว 1 คน vs ทีมสูงสุด 14 คน)
+  const rawDate = selectedGroup?.date || topic.date;
+  const dateText = rawDate === 'รอประกาศ' ? 'Coming soon' : rawDate;
+  const teamText = selectedGroup?.teamLabel || `${topic.type} · ${topic.people}`;
 
   const handleOpenMap = () => {
     onToast?.(`กำลังเปิดแผนที่สำหรับ ${details.venue}`);
@@ -252,7 +255,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
                 }}
               >
                 <span className="icon" aria-hidden="true" style={{ fontSize: '18px' }}>groups</span>
-                {topic.type} · {topic.people}
+                {teamText}
               </span>
               <span
                 style={{
@@ -481,7 +484,32 @@ export default function TopicModal({ topic, onClose, onToast }) {
                       color: '#26304A'
                     }}
                   >
-                    {ruleText}
+                    {typeof ruleText === 'string' ? ruleText : (
+                      <>
+                        {ruleText.text}{' '}
+                        {/* A file the organisers have not released yet: the link announces Coming soon */}
+                        <button
+                          type="button"
+                          onClick={() => onToast?.(`${ruleText.linkLabel} · Coming soon`)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            padding: 0,
+                            border: 'none',
+                            background: 'none',
+                            cursor: 'pointer',
+                            font: '600 16px/1.55 var(--font-family-base)',
+                            color: '#FF6A1A',
+                            textDecoration: 'underline',
+                            textUnderlineOffset: '3px'
+                          }}
+                        >
+                          <span className="icon" aria-hidden="true" style={{ fontSize: '18px' }}>download</span>
+                          {ruleText.linkLabel}
+                        </button>
+                      </>
+                    )}
                   </span>
                 </div>
               ))}
@@ -663,7 +691,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
                 <span className="icon" aria-hidden="true" style={{ fontSize: '20px', color: '#FF6A1A' }}>
                   calendar_month
                 </span>
-                <span>{dateText}</span>
+                <span>กำหนดการแข่งขัน</span>
               </div>
 
               {details.agenda.map((slot, idx) => (

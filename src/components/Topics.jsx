@@ -24,6 +24,10 @@ export default function Topics({ onSelectTopic }) {
         <h2 className="section-title">หัวข้อการแข่งขัน</h2>
         <div className="section-bar" />
         <p className="section-subtitle">คลิกที่การ์ดเพื่อดูรายละเอียด กติกา เกณฑ์ และกำหนดการแต่ละรายการ</p>
+        <p className="topics-checkin-notice" role="note">
+          <span className="icon" aria-hidden="true">schedule</span>
+          ทุกประเภทการแข่งขันขอให้มารายงานตัวก่อนเริ่มการแข่งขัน 30 นาที
+        </p>
       </div>
 
       {/* Desktop Circuit Map Layout (screen width >= 1024px) */}

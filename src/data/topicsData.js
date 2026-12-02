@@ -1,7 +1,7 @@
 // Turns on the four detail tabs (rules, venue, scoring, agenda) in the topic modal.
 export const topicDetailsReady = true;
 
-// Every detail comes from the program book (สุจิบัตร TTA 2027, B.E. 2570 dates written as 2027).
+// Every detail comes from the program book (สุจิบัตร TTA 2027); dates are written in B.E. (2570).
 // Heavy modal texts (rules, scoring, agendas) live in topicDetailsData.js so the initial page bundle
 // stays small and fast; resolveTopicDetails merges them on demand when a topic modal opens.
 // venue/building are what the topic modal shows; buildingCode is the label on the campus
@@ -35,11 +35,13 @@ const cultureVenue = 'ชั้น 3 อาคารพระจอมเกล�
 const cultureGroups = [
   {
     name: 'ประกวดร้องเพลงลูกทุ่ง',
+    teamLabel: 'เดี่ยว · 1 คน',
     buildingCode: 'S14',
     building: cultureVenue
   },
   {
     name: 'แดนเซอร์จินตลีลา',
+    teamLabel: 'ทีม · สูงสุด 14 คน',
     buildingCode: 'S14',
     building: cultureVenue
   }
@@ -56,7 +58,7 @@ export const topicsData = [
     venue: 'อาคารเรียนรวม 3 (อาคาร S13)',
     buildingCode: 'S13',
     building: 'อาคาร S13 แยกห้องตามกลุ่มสาขาวิชา (เลขห้องรอประกาศ)',
-    date: 'รอประกาศ',
+    date: '7 ก.พ. 2570',
     icon: 'co_present',
     mascot: '/assets/mascots/theory.webp',
     tone: 'orange',
@@ -78,7 +80,7 @@ export const topicsData = [
     venue: 'อาคารเรียนรวม 3 (อาคาร S13)',
     buildingCode: 'S13',
     building: 'อาคาร S13 ชั้น 1 และชั้น 3',
-    date: 'รอประกาศ',
+    date: '7 ก.พ. 2570',
     icon: 'engineering',
     mascot: '/assets/mascots/practice.webp',
     tone: 'blue',
@@ -100,7 +102,7 @@ export const topicsData = [
     venue: 'อาคารพระจอมเกล้าราชานุสรณ์ 190 ปี',
     buildingCode: 'S14',
     building: cultureVenue,
-    date: 'รอประกาศ',
+    date: '6 ก.พ. 2570 เวลา 15.00 น.',
     icon: 'theater_comedy',
     mascot: '/assets/mascots/culture.webp',
     tone: 'orange',
@@ -121,7 +123,7 @@ export const topicsData = [
     venue: 'อาคารการเรียนรู้พหุวิทยาการ (LX)',
     buildingCode: 'N16',
     building: 'ห้อง Auditorium ชั้น 3 อาคาร LX',
-    date: 'รอประกาศ',
+    date: '6 ก.พ. 2570 เวลา 13.00 น.',
     icon: 'movie',
     mascot: '/assets/mascots/clip.webp',
     tone: 'blue',
@@ -142,7 +144,7 @@ export const topicsData = [
     venue: 'อาคารการเรียนรู้พหุวิทยาการ (LX)',
     buildingCode: 'N16',
     building: 'ห้อง Auditorium และโถง N16-314 ชั้น 3 อาคาร LX',
-    date: '7 ก.พ. 2027',
+    date: '7 ก.พ. 2570',
     icon: 'memory',
     mascot: '/assets/mascots/hardware.webp',
     tone: 'orange',
@@ -162,8 +164,8 @@ export const topicsData = [
     kind: 'innov',
     venue: 'อาคารเรียนรวม 3 (อาคาร S13)',
     buildingCode: 'S13',
-    building: 'ห้อง 30608 และ 30609 (ห้องพัก 30612)',
-    date: 'รอประกาศ',
+    building: 'ห้อง 30608 และ 30609',
+    date: '6 ก.พ. 2570 เวลา 13.30 น.',
     icon: 'code_blocks',
     mascot: '/assets/mascots/software.webp',
     tone: 'blue',
@@ -184,7 +186,7 @@ export const topicsData = [
     venue: 'อาคารเรียนรวม 3 (อาคาร S13)',
     buildingCode: 'S13',
     building: 'ชั้น 5 อาคาร S13',
-    date: 'รอประกาศ',
+    date: '6–7 ก.พ. 2570',
     icon: 'smart_toy',
     mascot: '/assets/mascots/robot.webp',
     tone: 'orange',
@@ -205,7 +207,7 @@ export const topicsData = [
     venue: 'อาคารการเรียนรู้พหุวิทยาการ (LX)',
     buildingCode: 'N16',
     building: 'ห้อง N16-304 – N16-306 และจุดจัดแสดงนิทรรศการ ชั้น 3 อาคาร LX',
-    date: '7 ก.พ. 2027',
+    date: '7 ก.พ. 2570',
     icon: 'plagiarism',
     mascot: '/assets/mascots/research.webp',
     tone: 'blue',
@@ -226,7 +228,7 @@ export const topicsData = [
     venue: 'อาคารเรียนรวม 3 (อาคาร S13)',
     buildingCode: 'S13',
     building: 'หอเกียรติยศ (Hall of Fame) ชั้น 8 และห้องพัก CB30804',
-    date: '6–7 ก.พ. 2027',
+    date: '6–7 ก.พ. 2570',
     icon: 'record_voice_over',
     mascot: '/assets/mascots/pitching.webp',
     tone: 'orange',
