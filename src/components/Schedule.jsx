@@ -153,7 +153,7 @@ export default function Schedule() {
                           padding: '5px 14px',
                           borderRadius: '999px',
                           backgroundColor: '#ffffff',
-                          color: '#FF5A1F',
+                          color: '#C2410C',
                           font: '700 13px var(--font-family-base)',
                           boxShadow: '0 6px 16px -4px rgba(0, 0, 0, 0.35)',
                           animation: 'ttaPop 0.3s ease forwards'
@@ -331,7 +331,7 @@ export default function Schedule() {
                         style={{
                           padding: '2px 8px',
                           borderRadius: '999px',
-                          backgroundColor: '#FF5A1F',
+                          backgroundColor: '#C2410C',
                           color: '#ffffff',
                           font: '700 11px var(--font-family-base)'
                         }}
