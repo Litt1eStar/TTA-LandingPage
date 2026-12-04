@@ -41,7 +41,7 @@ const cultureGroups = [
   },
   {
     name: 'แดนเซอร์จินตลีลา',
-    teamLabel: 'ทีม · สูงสุด 14 คน',
+    teamLabel: 'ทีม · สูงสุด 16 คน',
     buildingCode: 'S14',
     building: cultureVenue
   }

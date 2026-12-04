@@ -88,7 +88,7 @@ export default function TopicModal({ topic, onClose, onToast }) {
   const tabReady = topicDetailsReady && Boolean([details.rules, true, details.scoring, details.agenda][activeTab]);
 
   // A date the organisers have not announced reads Coming soon in the modal, like the empty tabs
-  // A group may carry its own date, entry type and team size (ศิลปวัฒนธรรม: เดี่ยว 1 คน vs ทีมสูงสุด 14 คน)
+  // A group may carry its own date, entry type and team size (ศิลปวัฒนธรรม: เดี่ยว 1 คน vs ทีมสูงสุด 16 คน)
   const rawDate = selectedGroup?.date || topic.date;
   const dateText = rawDate === 'รอประกาศ' ? 'Coming soon' : rawDate;
   const teamText = selectedGroup?.teamLabel || `${topic.type} · ${topic.people}`;

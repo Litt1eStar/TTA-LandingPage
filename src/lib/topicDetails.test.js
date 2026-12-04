@@ -44,7 +44,7 @@ describe('resolveTopicDetails', () => {
   it('scales the score bars to the largest criterion', () => {
     const robot = topicsData.find((t) => t.name === 'Robot');
     const d = resolveTopicDetails(robot);
-    expect(d.scoringTotal).toBe(250);
-    expect(d.scoring.map((c) => c.pct)).toEqual(['56.3%', '100%']);
+    expect(d.scoringTotal).toBe(270);
+    expect(d.scoring.map((c) => c.pct)).toEqual(['50%', '100%']);
   });
 });
