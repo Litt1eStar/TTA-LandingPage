@@ -162,7 +162,7 @@ export default function BannerSlider() {
                   loading={i === 0 ? 'eager' : 'lazy'}
                   decoding="async"
                   className="banner-img"
-                  style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }}
+                  style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain', background: banner.bg }}
                 />
               ) : (
                 <BannerPlaceholder banner={banner} />

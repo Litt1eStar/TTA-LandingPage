@@ -7,6 +7,18 @@
 // `hidden: true` keeps a slide out of the slider until its banner file arrives.
 export const bannersData = [
   {
+    id: 'mourning-princess',
+    title: 'น้อมรำลึก สมเด็จพระเจ้าลูกเธอ เจ้าฟ้าพัชรกิติยาภาฯ',
+    image: '/banners/mourning-01.webp',
+    alt: 'น้อมรำลึกในพระกรุณาธิคุณเป็นล้นพ้นของ สมเด็จพระเจ้าลูกเธอ เจ้าฟ้าพัชรกิติยาภา นเรนทิราเทพยวดี กรมพระราชสาริณีสิริพัชร มหาวัชรราชธิดา'
+  },
+  {
+    id: 'mourning-queen-mother',
+    title: 'น้อมรำลึก สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง',
+    image: '/banners/mourning-02.webp',
+    alt: 'น้อมรำลึกถึงพระมหากรุณาธิคุณอันหาที่สุดมิได้ของ สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง'
+  },
+  {
     id: 'event',
     title: 'ชื่องาน',
     subtitle: 'Thailand Teaching Academy Award 2027 (TTA ครั้งที่ 13)',
