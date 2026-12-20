@@ -444,8 +444,8 @@ input, textarea, select {
 
 @media (max-width: 767px) {
   /* Placeholder images add 165px per card without information; show a slim banner with the tag */
-  .news-thumb { aspect-ratio: auto !important; height: 56px; background: repeating-linear-gradient(135deg, #F3F5F9 0 10px, #EAEEF5 10px 20px); }
-  .news-thumb > *:not(span) { display: none !important; }
+  .news-thumb:not(.has-image) { aspect-ratio: auto !important; height: 56px; background: repeating-linear-gradient(135deg, #F3F5F9 0 10px, #EAEEF5 10px 20px); }
+  .news-thumb:not(.has-image) > *:not(span) { display: none !important; }
   .news-card { border-radius: 18px !important; }
   #news { padding-top: 64px !important; padding-bottom: 64px !important; }
   #news .reveal { gap: 12px !important; }

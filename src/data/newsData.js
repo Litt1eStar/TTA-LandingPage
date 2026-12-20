@@ -1,50 +1,23 @@
+// downloadUrl: '#' means the link is not ready yet (the card shows a toast instead of opening).
 export const newsData = [
   {
     id: 1,
-    title: 'Template Teaching Academy 2027',
-    desc: 'ไฟล์ Template แบบฟอร์มแผนการสอนและรายงานผลงาน Teaching Academy 2027',
-    tag: 'เอกสาร',
-    color: '#FF6A1A',
-    downloadUrl: '#'
+    title: 'ดาวน์โหลดตราสัญลักษณ์',
+    desc: 'ดาวน์โหลดตราสัญลักษณ์การแข่งขันทักษะทางวิชาการระดับประเทศ ของเครือข่ายครุศาสตร์อุตสาหกรรม ครั้งที่ 13',
+    tag: 'ดาวน์โหลด',
+    color: '#0E1A33',
+    image: '/assets/downloads/logo-download.webp',
+    imageAlt: 'มาสคอตมดชี้ไปที่หน้าจอคอมพิวเตอร์ที่กำลังดาวน์โหลดไฟล์ภาพ PNG และ JPG',
+    downloadUrl: '#' // TODO: Google Drive link from พี่เอ็ม
   },
   {
     id: 2,
-    title: 'พิกัดโรงแรมและที่พัก',
-    desc: 'แจกพิกัดโรงแรมใกล้มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี พร้อมส่วนลดสำหรับผู้เข้าแข่งขัน',
-    tag: 'การเดินทาง',
-    color: '#1F7BFF',
-    downloadUrl: '#'
-  },
-  {
-    id: 3,
-    title: 'เกณฑ์การส่งเอกสารผลงาน',
-    desc: 'ข้อกำหนดรูปแบบเอกสารและขนาดไฟล์สำหรับอัปโหลดเข้าสู่ระบบ TTA',
-    tag: 'เอกสาร',
+    title: 'Template Teaching Academy 2027',
+    desc: 'ไฟล์ Template Teaching Academy 2027 บน Canva',
+    tag: 'Template',
     color: '#FF6A1A',
-    downloadUrl: '#'
-  },
-  {
-    id: 4,
-    title: 'ดาวน์โหลดตราสัญลักษณ์',
-    desc: 'ดาวน์โหลดตราสัญลักษณ์ทางการ (Logo Pack) ของการแข่งขัน TTA ครั้งที่ 13 ความละเอียดสูง',
-    tag: 'ดาวน์โหลด',
-    color: '#0E1A33',
-    downloadUrl: '/assets/logo.png'
-  },
-  {
-    id: 5,
-    title: 'สูจิบัตรการแข่งขัน',
-    desc: 'สูจิบัตรการแข่งขันทักษะทางวิชาการระดับประเทศของเครือข่ายครุศาสตร์อุตสาหกรรม ครั้งที่ 13',
-    tag: 'สูจิบัตร',
-    color: '#1F7BFF',
-    downloadUrl: '#'
-  },
-  {
-    id: 6,
-    title: 'กำหนดการพิธีเปิดและปิด',
-    desc: 'กำหนดการและลำดับพิธีการมอบเหรียญรางวัลเกียรติยศ TTA Award ประจำปี 2027',
-    tag: 'สูจิบัตร',
-    color: '#1F7BFF',
-    downloadUrl: '#'
+    image: '/assets/downloads/canva-template.webp',
+    imageAlt: 'มาสคอตมดยืนข้างคอมพิวเตอร์ที่กำลังเปิดไฟล์ Canva',
+    downloadUrl: '#' // TODO: Canva link from พี่แป้ง
   }
 ];

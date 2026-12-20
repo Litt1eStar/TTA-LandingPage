@@ -83,7 +83,7 @@ export default function App() {
       showToast(`กำลังดาวน์โหลด "${newsItem.title}"`);
       window.open(newsItem.downloadUrl, '_blank');
     } else {
-      showToast(`กำลังเปิดเอกสารข่าวสาร "${newsItem.title}"`);
+      showToast(`"${newsItem.title}" เร็ว ๆ นี้ (Coming soon)`);
     }
   };
 

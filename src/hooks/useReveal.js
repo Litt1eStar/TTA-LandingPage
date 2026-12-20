@@ -23,9 +23,27 @@ export default function useReveal() {
       { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
     );
 
-    document.querySelectorAll('.section-header, .reveal').forEach((el) => observer.observe(el));
+    const SELECTOR = '.section-header, .reveal';
+    const watch = (el) => {
+      if (!el.classList.contains('is-visible')) observer.observe(el);
+    };
+    document.querySelectorAll(SELECTOR).forEach(watch);
+
+    // Lazy-loaded sections mount after the first scan: pick up their elements too,
+    // otherwise they stay hidden forever.
+    const mutations = new MutationObserver((records) => {
+      records.forEach((record) => {
+        record.addedNodes.forEach((node) => {
+          if (node.nodeType !== 1) return;
+          if (node.matches(SELECTOR)) watch(node);
+          node.querySelectorAll(SELECTOR).forEach(watch);
+        });
+      });
+    });
+    mutations.observe(document.body, { childList: true, subtree: true });
 
     return () => {
+      mutations.disconnect();
       observer.disconnect();
       root.classList.remove('js-reveal');
     };

@@ -15,17 +15,17 @@ export default function NewsDownloads({ onOpenNews }) {
       <div className="section-header">
         <h2 className="section-title">ข่าวสารประชาสัมพันธ์</h2>
         <div className="section-bar" />
-        <p className="section-subtitle">เอกสารการแข่งขัน แบบฟอร์ม สูจิบัตร และข้อมูลการเดินทาง</p>
       </div>
 
       <div
         className="reveal"
         style={{
-          maxWidth: '920px',
+          maxWidth: '1040px',
           margin: '0 auto',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))',
-          gap: '28px'
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          gap: '48px'
         }}
       >
         {newsData.map((item) => (
@@ -34,6 +34,7 @@ export default function NewsDownloads({ onOpenNews }) {
             style={{
               display: 'flex',
               flexDirection: 'column',
+              flex: '0 1 320px',
               borderRadius: '24px',
               overflow: 'hidden',
               backgroundColor: '#ffffff',
@@ -47,18 +48,33 @@ export default function NewsDownloads({ onOpenNews }) {
           >
             {/* Card Thumbnail Placeholder */}
             <div
-              className="news-thumb"
+              className={item.image ? "news-thumb has-image" : "news-thumb"}
               style={{
                 position: 'relative',
-                aspectRatio: '245 / 165',
-                overflow: 'hidden'
+                aspectRatio: item.image ? '4 / 5' : '245 / 165',
+                overflow: 'hidden',
+                padding: item.image ? '5%' : 0,
+                boxSizing: 'border-box',
+                backgroundColor: '#ffffff'
               }}
             >
-              <ImagePlaceholder
-                icon="photo_size_select_actual"
-                text="ภาพประกอบข่าว"
-                aspectRatio="245 / 165"
-              />
+              {item.image ? (
+                <img
+                  src={item.image}
+                  alt={item.imageAlt || item.title}
+                  width="720"
+                  height="872"
+                  loading="lazy"
+                  decoding="async"
+                  style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', borderRadius: '16px' }}
+                />
+              ) : (
+                <ImagePlaceholder
+                  icon="photo_size_select_actual"
+                  text="ภาพประกอบข่าว"
+                  aspectRatio="245 / 165"
+                />
+              )}
               <span
                 style={{
                   position: 'absolute',
