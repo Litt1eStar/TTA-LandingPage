@@ -18,6 +18,6 @@ export const newsData = [
     color: '#FF6A1A',
     image: '/assets/downloads/canva-template.webp',
     imageAlt: 'มาสคอตมดยืนข้างคอมพิวเตอร์ที่กำลังเปิดไฟล์ Canva',
-    downloadUrl: '#' // TODO: Canva link from พี่แป้ง
+    downloadUrl: 'https://canva.link/r0c1qi6dx2jaomk'
   }
 ];
